@@ -38,13 +38,17 @@ burger.addEventListener('click', () => {
 mnav.addEventListener('click', e => { if (e.target.closest('a')) { mnav.hidden = true; burger.setAttribute('aria-expanded', false); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !mnav.hidden) { mnav.hidden = true; burger.setAttribute('aria-expanded', false); burger.focus(); } });
 
-// Видео: кнопка видна, только когда в data-video вписана ссылка (embed YouTube/Vimeo или файл .mp4).
-const play = document.querySelector('.play'), dlg = document.querySelector('.video-dlg');
-if (play?.dataset.video) {
-  const box = dlg.querySelector('.video-box');
-  play.hidden = false;
-  play.addEventListener('click', () => {
-    const url = play.dataset.video;
+// Видео в окне: кнопка в первом экране (видна, только когда в data-video вписана ссылка: embed YouTube/Vimeo или .mp4) и ролики Instagram.
+const play = document.querySelector('.play'), dlg = document.querySelector('.video-dlg'), box = dlg?.querySelector('.video-box');
+let opener = null;
+if (play?.dataset.video) play.hidden = false;
+if (dlg) {
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-video]');
+    if (!el?.dataset.video) return;
+    e.preventDefault(); // без JS плитка Instagram просто открывает пост
+    const url = el.dataset.video; opener = el;
+    dlg.classList.toggle('is-tall', el.hasAttribute('data-tall'));
     box.innerHTML = /\.(mp4|webm)(\?|$)/i.test(url)
       ? `<video src="${encodeURI(url)}" controls autoplay playsinline></video>`
       : `<iframe src="${encodeURI(url)}" title="Видео о High Level Service" allow="autoplay; fullscreen; picture-in-picture"></iframe>`;
@@ -52,7 +56,7 @@ if (play?.dataset.video) {
   });
   dlg.querySelector('.video-close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => { box.innerHTML = ''; play.focus(); }); // остановить видео при закрытии
+  dlg.addEventListener('close', () => { box.innerHTML = ''; opener?.focus(); }); // остановить видео при закрытии
 }
 
 // Отзывы: стрелка и точки появляются, только если отзывов больше одного.

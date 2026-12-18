@@ -32,7 +32,7 @@ html.lenis, html.lenis body { height: auto; }
 .preloader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
 .preloader.is-done video { transform: translate(-50%, -50%) scale(1.04); }
 
-.page { position: relative; max-width: 1440px; margin: 0 auto; background: var(--ivory); overflow: hidden; }
+.page { position: relative; max-width: 1440px; margin: 0 auto; background: var(--ivory); overflow: hidden; overflow: clip; } /* clip, а не hidden: hidden ломает липкую шапку на планшете и телефоне */
 @media (min-width: 1441px) { .page { zoom: var(--z, 1); } } /* 1920: масштаб 1.333 от макета 1440, шире — по краям фон */
 .ttl { font: 400 38px/1.15 var(--serif); letter-spacing: -.01em; }
 .sub { font-size: 17px; text-align: center; }
@@ -52,8 +52,9 @@ html.lenis, html.lenis body { height: auto; }
 /* Шапка */
 .hdr { position: absolute; z-index: 20; inset: 0 0 auto; height: 102px; }
 .hdr-in { display: flex; align-items: center; height: 100%; padding: 0 47px 0 68px; }
-.logo { display: inline-flex; flex-shrink: 0; align-items: center; gap: 19px; font: 800 17px/1.12 var(--sans); letter-spacing: .01em; }
-.logo img { width: 42px; height: 53px; }
+.logo { display: inline-flex; flex-shrink: 0; align-items: center; gap: 16px; color: var(--gold-text); font: 400 20px/1.05 var(--serif); letter-spacing: .02em; }
+.logo img { width: 44px; height: 53px; }
+.logo small { display: block; margin-top: 6px; font: 600 11px/1 var(--sans); letter-spacing: .38em; }
 .hdr .nav { display: flex; gap: 22px; margin-left: 107px; }
 .nav a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 15px; font-weight: 500; white-space: nowrap; transition: color .2s; }
 .nav a:hover, .phone:hover { color: var(--wine); }
@@ -165,7 +166,11 @@ h1 em { color: var(--gold-d); font-style: italic; }
 .insta .sub { margin-top: 7px; text-align: left; font-size: 15.4px; line-height: 1; }
 .insta-row { display: flex; align-items: center; gap: 26px; margin-top: 14px; }
 .insta-grid { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 9.33px; }
-.insta-grid img { width: 100%; height: 102px; object-fit: cover; border-radius: 10px; box-shadow: 0 5px 12px -8px rgba(60, 35, 15, .5); }
+.ig { position: relative; display: block; border-radius: 10px; overflow: hidden; box-shadow: 0 5px 12px -8px rgba(60, 35, 15, .5); }
+.insta-grid img { display: block; width: 100%; height: 102px; object-fit: cover; transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.ig:hover img { transform: scale(1.06); }
+.ig-play { position: absolute; right: 7px; bottom: 7px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--wine); background: rgba(255, 250, 244, .9); }
+.ig-play .ic { margin-left: 2px; }
 .insta-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 12px; width: 202px; height: 53px; padding: 0 20px; border-radius: 999px; border: 1.5px solid #d9b783; background: var(--paper); font-size: 12.5px; line-height: 15px; font-weight: 700; }
 .insta-btn > .ic { color: var(--wine); }
 .insta-btn span .ic { display: inline-block; margin-left: 6px; vertical-align: -2px; }
@@ -189,6 +194,8 @@ h1 em { color: var(--gold-d); font-style: italic; }
 .video-dlg { width: min(960px, 92vw); padding: 0; border: 0; border-radius: 16px; background: #000; overflow: visible; }
 .video-dlg::backdrop { background: rgba(20, 12, 6, .78); }
 .video-box iframe, .video-box video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 16px; }
+.video-dlg.is-tall { width: min(420px, 92vw, calc(84vh * 9 / 16)); }
+.video-dlg.is-tall video { aspect-ratio: 9 / 16; }
 .video-close { position: absolute; top: -54px; right: 0; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ink); background: var(--ivory); }
 .btn-send { width: 265px; height: 67px; border-radius: 17px; font-size: 16px; }
 
@@ -221,7 +228,7 @@ h1 em { color: var(--gold-d); font-style: italic; }
 @media (max-width: 1279px) {
   .hdr { position: sticky; top: 0; height: 76px; background: rgba(248, 244, 239, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
   .hdr-in { padding: 0 32px; gap: 16px; }
-  .logo { gap: 12px; font-size: 15px; } .logo img { width: 34px; height: 43px; }
+  .logo { gap: 12px; font-size: 16px; } .logo img { width: 36px; height: 43px; } .logo small { margin-top: 5px; letter-spacing: .3em; }
   .hdr .nav, .hdr .phone { display: none; }
   .hdr .btn-gold { margin-left: auto; }
   .burger { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--gold); font-weight: 700; font-size: 14px; }
@@ -274,9 +281,9 @@ h1 em { color: var(--gold-d); font-style: italic; }
 
   .insta { padding: 0 32px; }
   .insta-row { flex-wrap: wrap; }
-  .insta-grid { grid-template-columns: repeat(4, 1fr); width: 100%; }
+  .insta-grid { grid-template-columns: repeat(4, 1fr); flex-basis: 100%; }
   .insta-grid img { width: 100%; height: auto; aspect-ratio: 146 / 102; }
-  .insta-grid img:nth-child(n+5) { display: none; }
+  .insta-grid .ig:nth-child(n+5) { display: none; }
 
   .cta { grid-template-columns: 1fr; height: auto; gap: 24px; margin: 40px 32px 0; padding: 40px; background: linear-gradient(100deg, #efdcc6 0%, #f6e9dc 45%, #f3e4d3 70%); }
   .cta-form { gap: 20px; flex-wrap: wrap; }
@@ -348,7 +355,7 @@ h1 em { color: var(--gold-d); font-style: italic; }
   .insta .ttl { font-size: 26px; }
   .insta .sub { line-height: 1.4; }
   .insta-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .insta-grid img:nth-child(n+4) { display: none; }
+  .insta-grid .ig:nth-child(n+4) { display: none; }
   .insta-btn { width: 100%; justify-content: center; }
 
   .cta { margin: 32px 20px 0; padding: 32px 20px; border-radius: 24px; }
@@ -362,7 +369,9 @@ h1 em { color: var(--gold-d); font-style: italic; }
   .ftr .phone { margin-left: 0; }
   .ftr-top { padding-top: 40px; }
   .ftr-bot { font-size: 12px; }
-  .ftr-bot p:last-child { display: flex; flex-wrap: wrap; }
+  .ftr-bot p:last-child { display: flex; flex-wrap: wrap; column-gap: 20px; }
+  .ftr-bot p:last-child span { display: none; }
+  .ftr-bot p:last-child a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) { .preloader, .preloader video { transition: none; } html { scroll-behavior: auto; } .card img, .btn { transition: none; } }

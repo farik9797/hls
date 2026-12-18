@@ -41,7 +41,7 @@
   reveal('.adv-row > div', { y: 40, stagger: 0.1 }, '.adv-row');
   reveal('.projects .track img', { y: 60, stagger: 0.08 }, '.projects .track');
   reveal('.rv', { x: -50, y: 0 });
-  reveal(['.insta-grid img', '.insta-btn'], { y: 30, stagger: 0.06 }, '.insta-grid');
+  reveal(['.insta-grid .ig', '.insta-btn'], { y: 30, stagger: 0.06 }, '.insta-grid');
   reveal('.cta', { y: 60, scale: 0.97 });
 
   // Фото «О компании» раскрывается шторкой слева направо.
