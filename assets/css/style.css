@@ -143,7 +143,7 @@ h1 em { color: var(--gold-d); font-style: italic; }
 
 /* Отзывы */
 .reviews { position: relative; height: 280px; padding: 47px 0 0 68px; }
-.reviews-flowers { position: absolute; right: 0; top: 14px; width: 640px; height: 454px; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%); mask-image: linear-gradient(90deg, transparent, #000 22%); }
+.reviews-flowers { position: absolute; right: 0; top: 14px; width: 640px; height: 454px; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%), linear-gradient(180deg, #000 280px, transparent 325px); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 22%), linear-gradient(180deg, #000 280px, transparent 325px); mask-composite: intersect; } /* низ картинки — запечённые плитки и кнопка Instagram из макета */
 .reviews .ttl { position: relative; font-size: 30px; line-height: 34px; }
 .rv-row { position: relative; display: flex; align-items: center; margin-top: 11px; }
 .rv { position: relative; display: flex; width: 608px; height: 154px; margin-left: 2px; padding: 0 30px 0 0; border-radius: 17px; background: rgba(255, 252, 248, .72); box-shadow: 0 8px 24px -16px rgba(80, 50, 20, .35); }
@@ -167,7 +167,7 @@ h1 em { color: var(--gold-d); font-style: italic; }
 .insta-row { display: flex; align-items: center; gap: 26px; margin-top: 14px; }
 .insta-grid { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 9.33px; }
 .ig { position: relative; display: block; border-radius: 10px; overflow: hidden; box-shadow: 0 5px 12px -8px rgba(60, 35, 15, .5); }
-.insta-grid img { display: block; width: 100%; height: 102px; object-fit: cover; transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.insta-grid img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
 .ig:hover img { transform: scale(1.06); }
 .ig-play { position: absolute; right: 7px; bottom: 7px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--wine); background: rgba(255, 250, 244, .9); }
 .ig-play .ic { margin-left: 2px; }
@@ -221,7 +221,6 @@ h1 em { color: var(--gold-d); font-style: italic; }
   .cta .ttl { font-size: 36px; }
   .about .ttl { font-size: 34px; line-height: 42px; }
   /* в низ фото цветов впечатаны миниатюра и кнопка Instagram из макета — гасим их, раз сетка Instagram сжалась */
-  .reviews-flowers { -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%), linear-gradient(180deg, #000 280px, transparent 325px); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 22%), linear-gradient(180deg, #000 280px, transparent 325px); mask-composite: intersect; }
 }
 
 /* ---------- Планшет ≤1279 ---------- */
@@ -282,7 +281,6 @@ h1 em { color: var(--gold-d); font-style: italic; }
   .insta { padding: 0 32px; }
   .insta-row { flex-wrap: wrap; }
   .insta-grid { grid-template-columns: repeat(4, 1fr); flex-basis: 100%; }
-  .insta-grid img { width: 100%; height: auto; aspect-ratio: 146 / 102; }
   .insta-grid .ig:nth-child(n+5) { display: none; }
 
   .cta { grid-template-columns: 1fr; height: auto; gap: 24px; margin: 40px 32px 0; padding: 40px; background: linear-gradient(100deg, #efdcc6 0%, #f6e9dc 45%, #f3e4d3 70%); }

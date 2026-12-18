@@ -47,7 +47,8 @@
   // Фото «О компании» раскрывается шторкой слева направо.
   gsap.fromTo('.about-img', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.6, ease: 'expo.inOut',
     scrollTrigger: { trigger: '.about', start: 'top 80%', once: true }, clearProps: 'clipPath' });
-  gsap.from('.about-img img', { scale: 1.2, duration: 2, ease, scrollTrigger: { trigger: '.about', start: 'top 80%', once: true } });
+  gsap.set('.about-img img', { scale: 1.12 }); // запас по краям под параллакс ниже
+  gsap.from('.about-img img', { scale: 1.3, duration: 2, ease, scrollTrigger: { trigger: '.about', start: 'top 80%', once: true } });
 
   // Счётчики: 15+, 8+, 1000+ набираются от нуля.
   document.querySelectorAll('.stat b').forEach(b => {
@@ -58,6 +59,12 @@
       scrollTrigger: { trigger: '.stats', start: 'top 85%', once: true } });
   });
 
-  // Параллакса нет намеренно: в декоре (flowers, decor-flowers) запечены кнопки, при сдвиге они вылезают из-под настоящих.
+  // Параллакс: фото и декор отстают от прокрутки. decor-flowers и decor-satin не двигаем:
+  // в них запечены карточки и стрелки из макета, при сдвиге они вылезут из-под настоящих.
+  const drift = (target, trigger, from, to, start = 'top bottom') => gsap.fromTo(target, from, { ...to, ease: 'none',
+    scrollTrigger: { trigger, start, end: 'bottom top', scrub: true } });
+  drift('.hero-img img', '.hero', { yPercent: 0 }, { yPercent: 12 }, 'top top'); // уходит вниз медленнее страницы; зазор сверху всегда за экраном
+  drift('.about-img img', '.about', { yPercent: -4.5 }, { yPercent: 4.5 }); // в пределах запаса scale 1.12
+  if (innerWidth >= 1280) drift('.reviews-flowers', '.reviews', { y: -24 }, { y: 24 }); // ниже 1280 букет скрыт
   addEventListener('load', () => ScrollTrigger.refresh());
 })();
