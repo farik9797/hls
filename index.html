@@ -11,6 +11,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500..800&family=Noto+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
+<script>
+/* Экраны шире 1440 (до 1920): вся страница масштабируется пропорционально макету, без пустых полей по бокам. */
+(function () {
+  var r = document.documentElement, z = 1;
+  function fit() {
+    var n = Math.min(Math.max(r.clientWidth / 1440, 1), 4 / 3);
+    if (n === z) return;
+    z = n; r.style.setProperty('--z', n);
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+  }
+  fit();
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(r); else addEventListener('resize', fit);
+})();
+</script>
 <noscript><style>.preloader { display: none; } html.is-loading { overflow: auto; }</style></noscript>
 </head>
 <body>
@@ -208,6 +222,10 @@
   </div>
 </footer>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.31/dist/lenis.min.js" defer></script>
 <script src="assets/js/main.js" defer></script>
+<script src="assets/js/motion.js" defer></script>
 </body>
 </html>

@@ -10,6 +10,7 @@ if (pre) {
     done = true;
     pre.classList.add('is-done');
     document.documentElement.classList.remove('is-loading');
+    document.dispatchEvent(new Event('hls:ready')); // motion.js запускает анимацию первого экрана
     setTimeout(() => pre.remove(), 1000);
   };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || v.ended) finish();
