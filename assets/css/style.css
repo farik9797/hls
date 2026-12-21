@@ -169,9 +169,13 @@ h1 em { color: var(--gold-d); font-style: italic; }
 .ig { position: relative; display: block; border-radius: 10px; overflow: hidden; box-shadow: 0 5px 12px -8px rgba(60, 35, 15, .5); }
 .insta-grid img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
 .ig:hover img { transform: scale(1.06); }
-.ig-play { position: absolute; right: 7px; bottom: 7px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--wine); background: rgba(255, 250, 244, .9); }
+.ig::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(32, 29, 26, .88) 0%, rgba(32, 29, 26, .55) 55%, rgba(32, 29, 26, .4) 100%); opacity: 0; transition: opacity .35s ease; }
+.ig-cap { position: absolute; left: 10px; right: 10px; bottom: 42px; z-index: 2; color: #fff; font-size: 12.5px; line-height: 1.3; font-weight: 600; opacity: 0; transform: translateY(8px); transition: opacity .35s ease, transform .35s cubic-bezier(.22, 1, .36, 1); }
+.ig:hover::before, .ig:focus-visible::before, .ig:hover .ig-cap, .ig:focus-visible .ig-cap { opacity: 1; }
+.ig:hover .ig-cap, .ig:focus-visible .ig-cap { transform: none; }
+.ig-play { z-index: 2; position: absolute; right: 7px; bottom: 7px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--wine); background: rgba(255, 250, 244, .9); }
 .ig-play .ic { margin-left: 2px; }
-.insta-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 12px; width: 202px; height: 53px; padding: 0 20px; border-radius: 999px; border: 1.5px solid #d9b783; background: var(--paper); font-size: 12.5px; line-height: 15px; font-weight: 700; }
+.insta-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; height: 53px; padding: 0 20px; border-radius: 999px; border: 1.5px solid #d9b783; background: var(--paper); font-size: 12.5px; line-height: 15px; font-weight: 700; }
 .insta-btn > .ic { color: var(--wine); }
 .insta-btn span .ic { display: inline-block; margin-left: 6px; vertical-align: -2px; }
 
