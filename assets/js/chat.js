@@ -116,7 +116,7 @@ if (fab && chat) {
       if (send.disabled) return;
       const { name, phone } = f.elements, bad = [];
       if (name.value.trim().length < 2) bad.push([name, 'имя']);
-      if (phone.value.replace(/\D/g, '').length < 9) bad.push([phone, 'телефон (не меньше 9 цифр)']);
+      if (!phoneOk(phone.value)) bad.push([phone, 'телефон полностью']); // phoneOk из main.js
       f.querySelectorAll('[aria-invalid]').forEach(i => i.removeAttribute('aria-invalid'));
       if (bad.length) {
         bad.forEach(([i]) => i.setAttribute('aria-invalid', 'true'));

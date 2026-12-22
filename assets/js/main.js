@@ -76,6 +76,40 @@ if (reviews.length > 1) {
   show(0);
 }
 
+// Маска телефона для всех полей type="tel" (форма и чат): +998 90 123-45-67.
+// Номер с другим кодом страны («+7…», «+82…») вводится без маски — на сайт пишут и посольства.
+function maskPhone(v) {
+  if (v.lastIndexOf('+') > 0) v = v.slice(v.lastIndexOf('+')); // набрали «+…» поверх подставленного «+998 »
+  let d = v.replace(/\D/g, '');
+  if (!d) return v.trim() === '+' ? '+' : '';
+  if (d.startsWith('998')) d = d.slice(3);
+  else if (v.trim().startsWith('+')) return '+' + d.slice(0, 15);
+  d = d.slice(0, 9);
+  let out = '+998';
+  if (d) out += ' ' + d.slice(0, 2);
+  if (d.length > 2) out += ' ' + d.slice(2, 5);
+  if (d.length > 5) out += '-' + d.slice(5, 7);
+  if (d.length > 7) out += '-' + d.slice(7, 9);
+  return out;
+}
+// Узбекский номер — ровно 12 цифр с 998, иностранный — от 9 цифр. Используется и в chat.js.
+function phoneOk(v) { const d = v.replace(/\D/g, ''); return d.startsWith('998') ? d.length === 12 : d.length >= 9; }
+document.addEventListener('input', e => {
+  const i = e.target;
+  if (i.type !== 'tel' || e.inputType?.startsWith('delete') && !/\d$/.test(i.value)) return; // стирание разделителя не форматируем, иначе он «возвращается»
+  const m = maskPhone(i.value);
+  if (m !== i.value) i.value = m;
+});
+// Вставка номера целиком в пустое поле (или поверх «+998 ») заменяет его, а не дописывается к префиксу.
+document.addEventListener('paste', e => {
+  const i = e.target;
+  if (i.type !== 'tel' || !/^(\+998\s*)?$/.test(i.value)) return;
+  e.preventDefault();
+  i.value = maskPhone(e.clipboardData.getData('text'));
+});
+document.addEventListener('focusin', e => { if (e.target.type === 'tel' && !e.target.value) e.target.value = '+998 '; });
+document.addEventListener('focusout', e => { if (e.target.type === 'tel' && /^\+998\s*$/.test(e.target.value)) e.target.value = ''; });
+
 // Форма заявки. Обработчик задаётся в data-endpoint (при переносе на WP — admin-ajax или REST).
 const form = document.querySelector('[data-form]');
 const status = form.querySelector('.form-status'), send = form.querySelector('[type="submit"]');
@@ -91,7 +125,7 @@ form.addEventListener('submit', async e => {
   if (send.disabled) return;
   const { name, phone } = form.elements, bad = [];
   if (name.value.trim().length < 2) bad.push([name, 'имя']);
-  if (phone.value.replace(/\D/g, '').length < 9) bad.push([phone, 'телефон (не меньше 9 цифр)']);
+  if (!phoneOk(phone.value)) bad.push([phone, 'телефон полностью']);
   form.querySelectorAll('[aria-invalid]').forEach(i => i.removeAttribute('aria-invalid'));
   if (bad.length) {
     bad.forEach(([i]) => i.setAttribute('aria-invalid', 'true'));
