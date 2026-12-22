@@ -149,3 +149,19 @@ form.addEventListener('submit', async e => {
     send.disabled = false; send.removeAttribute('aria-busy');
   }
 });
+
+// Слайды первого экрана: растворение раз в 6 с, без кнопок. При «уменьшить движение» остаётся первое фото.
+(() => {
+  const slides = [...document.querySelectorAll('.hero-img img')];
+  if (slides.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let i = 0;
+  const run = () => setInterval(() => {
+    const next = slides[(i + 1) % slides.length];
+    if (document.hidden || !next.complete) return; // не показываем недогруженное фото
+    slides[i].classList.remove('on'); next.classList.add('on');
+    i = slides.indexOf(next);
+  }, 6000);
+  // отсчёт — после заставки, иначе первое фото сменится, пока его не видно
+  if (document.documentElement.classList.contains('is-loading')) document.addEventListener('hls:ready', run, { once: true });
+  else run();
+})();

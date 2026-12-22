@@ -66,9 +66,13 @@ html.lenis, html.lenis body { height: auto; }
 /* Hero */
 .hero { position: relative; height: 602px; background: #f5ede7; }
 .hero-img { position: absolute; top: 0; right: 0; width: calc(100% - 560px); height: 602px; overflow: hidden; }
-.hero-img img { width: 100%; height: 100%; object-fit: cover; object-position: 0% 45%; }
+.hero-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.6s ease; } /* слайды сменяются растворением (main.js) */
+.hero-img img:first-child { object-position: 0% 45%; }
+.hero-img img:not(.on) { opacity: 0; }
+/* Золотая линия низа первого экрана: дуга слева переходит в волну справа, под линией фон страницы */
+.hero-wave { position: absolute; left: 0; bottom: -110px; z-index: 2; width: 100%; height: 210px; overflow: visible; pointer-events: none; }
+.hw-fill { fill: var(--ivory); }
 .hero-img::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, #f5ede7 0%, rgba(245, 237, 231, .8) 10%, rgba(245, 237, 231, 0) 26%), linear-gradient(0deg, rgba(245, 237, 231, .5), rgba(245, 237, 231, 0) 18%), linear-gradient(180deg, rgba(248, 244, 239, .82) 0, rgba(248, 244, 239, .5) 70px, rgba(248, 244, 239, 0) 130px); }
-.hero-img::after { content: ""; position: absolute; z-index: 2; right: -60px; bottom: -30px; width: 640px; height: 122px; border-top: 1.5px solid var(--gold); border-radius: 100% 0 0 0 / 100% 0 0 0; background: var(--ivory); }
 .hero-in { position: relative; z-index: 3; padding: 148px 0 0 68px; }
 .eyebrow { display: flex; align-items: center; gap: 26px; color: var(--gold-text); font-size: 16.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; line-height: 1; }
 .eyebrow::after { content: ""; width: 110px; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); }
@@ -82,7 +86,6 @@ h1 em { color: var(--gold-d); font-style: italic; }
 
 /* Услуги */
 .services { position: relative; padding: 20px 48px 49px 49px; }
-.services .arc { position: absolute; left: 0; top: -12px; width: 420px; height: 110px; }
 .services .ttl { position: relative; font-size: 35px; }
 .cards { display: grid; grid-template-columns: 324fr 318fr 319fr 324fr; gap: 19px; margin-top: 23px; }
 .card { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-content: flex-end; align-items: flex-end; height: 292px; padding: 0 23px 19px 29px; overflow: hidden; border-radius: 14px; color: #fff; box-shadow: 0 10px 24px -14px rgba(40, 22, 8, .55); }
@@ -243,13 +246,12 @@ h1 em { color: var(--gold-d); font-style: italic; }
   .hero { height: auto; padding-bottom: 48px; }
   .hero-img { position: relative; width: 100%; height: 420px; clip-path: none; }
   .hero-img::before { background: linear-gradient(0deg, #f5ede7 0%, rgba(245, 237, 231, 0) 45%); }
-  .hero-img::after { display: none; }
+  .hero-wave { display: none; }
   .hero-in { margin-top: 8px; padding: 0 32px; }
   .about-p br, .rv blockquote br, .cta-txt p br, .about .ttl br { display: none; }
   h1 { font-size: 64px; line-height: 64px; }
 
   .services { padding: 24px 32px 48px; }
-  .services .arc { display: none; }
   .cards { grid-template-columns: 1fr 1fr; gap: 16px; }
 
   .about { grid-template-columns: 1fr 1fr; height: auto; gap: 32px 0; padding-bottom: 40px; }
