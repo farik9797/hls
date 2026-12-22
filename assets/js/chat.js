@@ -145,15 +145,29 @@ if (fab && chat) {
     });
   };
 
+  // Мультикнопка: круглая кнопка раскрывает список (чат, Telegram, телефоны).
+  const list = document.getElementById('mbtn-list');
+  const tg = list.querySelector('[data-tg]');
+  if (tg.getAttribute('href')) tg.parentElement.hidden = false; // пустой href = бот ещё не создан
+  const menu = on => {
+    list.hidden = !on;
+    fab.setAttribute('aria-expanded', on);
+    if (on) focus(list.querySelector('.mbtn-item'));
+  };
+  fab.addEventListener('click', () => menu(list.hidden));
+  list.addEventListener('click', e => { if (e.target.closest('a')) menu(false); });
+  document.addEventListener('click', e => { if (!list.hidden && !e.target.closest('.mbtn')) menu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !list.hidden) { menu(false); fab.focus(); } });
+
   const open = on => {
     chat.hidden = !on;
-    fab.setAttribute('aria-expanded', on);
     document.documentElement.classList.toggle('chat-open', on);
     if (!on) return fab.focus();
+    menu(false);
     if (!started) { started = true; ask(0); }
     else (chat.querySelector('.chat-log button, .chat-log input') || chat.querySelector('.chat-x')).focus({ preventScroll: true });
   };
-  fab.addEventListener('click', () => open(chat.hidden));
+  list.querySelector('[data-chat-open]').addEventListener('click', () => open(true));
   chat.querySelector('.chat-x').addEventListener('click', () => open(false));
   chat.addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
 }
