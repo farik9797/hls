@@ -439,3 +439,8 @@ html.chat-open .mbtn { display: none; }
   html.chat-open { overflow: hidden; } /* окно на весь экран: страница под ним не прокручивается */
 }
 @media (prefers-reduced-motion: reduce) { .chat, .mbtn-list li { animation: none; } .chat-fab, .mbtn-item { transition: none; } }
+
+/* Ловушка для спам-ботов в формах: люди поле не видят и не заполняют. */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.chat-link { align-self: flex-start; display: inline-flex; align-items: center; color: var(--wine); }
+.form-status a { color: var(--wine); text-decoration: underline; }

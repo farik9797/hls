@@ -96,6 +96,7 @@ if (fab && chat) {
     const f = add(el('form', 'chat-form'));
     f.noValidate = true;
     f.innerHTML = `
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <input name="name" placeholder="Ваше имя" aria-label="Ваше имя" autocomplete="name" maxlength="100">
       <input name="phone" type="tel" placeholder="Телефон" aria-label="Телефон" autocomplete="tel" maxlength="30">
       <fieldset class="chat-via"><legend>Как удобнее получить</legend>
@@ -134,9 +135,14 @@ if (fab && chat) {
       try {
         const r = await fetch(endpoint, { method: 'POST', body: data, signal: AbortSignal.timeout(15000) });
         if (!r.ok) throw new Error(r.status);
+        const res = await r.json().catch(() => ({}));
         f.remove();
         const via = data.get('via');
-        await bot(`Спасибо! Заявку передали менеджеру. ${via === 'Звонок' ? 'Он позвонит вам' : 'Предложение пришлём в ' + via}.`);
+        if (via === 'Telegram' && res.tg) { // ссылка с кодом заявки: по «Старт» бот узнаёт клиента и пришлёт предложение
+          await bot('Спасибо! Заявку передали менеджеру. Откройте наш бот в Telegram и нажмите «Старт», предложение придёт туда.');
+          const a = add(el('a', 'chat-opt chat-link', 'Открыть бот в Telegram'));
+          Object.assign(a, { href: res.tg, target: '_blank', rel: 'noopener' });
+        } else await bot(`Спасибо! Заявку передали менеджеру. ${via === 'Звонок' ? 'Он позвонит вам' : 'Предложение пришлём в ' + via}.`);
       } catch {
         say(`Не получилось отправить. Проверьте интернет и попробуйте ещё раз или позвоните: ${PHONE}`, 'error');
       } finally {

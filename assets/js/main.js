@@ -105,8 +105,10 @@ form.addEventListener('submit', async e => {
   try {
     const r = await fetch(form.dataset.endpoint, { method: 'POST', body: new FormData(form), signal: AbortSignal.timeout(15000) });
     if (!r.ok) throw new Error(r.status);
+    const res = await r.json().catch(() => ({}));
     form.reset();
     say('Заявка отправлена. Мы свяжемся с вами по указанному телефону.', 'ok');
+    if (res.tg) status.append(' Предложение можно получить и в ', Object.assign(document.createElement('a'), { href: res.tg, target: '_blank', rel: 'noopener', textContent: 'Telegram' }), '.');
   } catch {
     say(`Не удалось отправить заявку. Проверьте интернет и попробуйте ещё раз или позвоните: ${PHONE}`, 'error');
   } finally {
