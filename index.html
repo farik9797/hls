@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500..800&family=Noto+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=7">
+<link rel="stylesheet" href="assets/css/style.css?v=8">
 <script>
 /* Экраны шире 1440 (до 1920): вся страница масштабируется пропорционально макету, без пустых полей по бокам. */
 (function () {
@@ -222,10 +222,20 @@
   </div>
 </footer>
 </div>
+<button class="chat-fab" type="button" aria-controls="chat" aria-expanded="false" aria-label="Подобрать формат мероприятия в чате"><svg aria-hidden="true" class="ic" data-icon="lucide:message-circle" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092a10 10 0 1 0-4.777-4.719"/></svg></button>
+<section class="chat" id="chat" role="dialog" aria-labelledby="chat-ttl" hidden>
+  <div class="chat-hd">
+    <img src="assets/img/logo.svg" alt="" width="30" height="36">
+    <div><p class="chat-ttl" id="chat-ttl">Подбор формата</p><p class="chat-sub">High Level Service</p></div>
+    <button class="chat-x" type="button" aria-label="Закрыть чат"><svg aria-hidden="true" class="ic" data-icon="lucide:x" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6L6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="chat-log" role="log" aria-live="polite" data-lenis-prevent></div>
+</section>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.31/dist/lenis.min.js" defer></script>
 <script src="assets/js/main.js?v=3" defer></script>
 <script src="assets/js/motion.js?v=4" defer></script>
+<script src="assets/js/chat.js?v=1" defer></script>
 </body>
 </html>
