@@ -391,7 +391,7 @@ h1 em { color: var(--gold-d); font-style: italic; }
 .chat-sub { color: var(--gold-text); font-size: 12.5px; font-weight: 600; }
 .chat-x { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--muted); transition: background .2s; }
 .chat-x:hover { background: var(--champagne); }
-.chat-log { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 18px; overflow-y: auto; overscroll-behavior: contain; }
+.chat-log { position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 18px; overflow-y: auto; overscroll-behavior: contain; }
 .msg { max-width: 85%; padding: 10px 14px; border-radius: 16px; font-size: 14.5px; line-height: 1.45; }
 .msg-bot { align-self: flex-start; border: 1px solid var(--line); border-bottom-left-radius: 4px; background: var(--paper); }
 .msg-bot.is-typing { color: var(--muted); font-style: italic; }
@@ -414,7 +414,7 @@ h1 em { color: var(--gold-d); font-style: italic; }
 .chat-via legend { margin-bottom: 6px; padding: 0; color: var(--muted); font-size: 13px; }
 .chat-via label { position: relative; cursor: pointer; }
 .chat-via input { position: absolute; opacity: 0; }
-.chat-via span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; font-weight: 600; }
+.chat-via span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; font-weight: 600; }
 .chat-via input:checked + span { border-color: var(--wine); color: var(--wine); background: #fff; }
 .chat-via input:focus-visible + span { outline: 2px solid var(--wine); outline-offset: 2px; }
 .chat-form .btn { height: 48px; }
@@ -424,5 +424,6 @@ h1 em { color: var(--gold-d); font-style: italic; }
 @media (max-width: 767px) {
   .chat-fab { right: 16px; bottom: 16px; width: 56px; height: 56px; }
   .chat { right: 8px; left: 8px; bottom: 8px; width: auto; height: calc(100dvh - 16px); }
+  html.chat-open { overflow: hidden; } /* окно на весь экран: страница под ним не прокручивается */
 }
 @media (prefers-reduced-motion: reduce) { .chat { animation: none; } .chat-fab { transition: none; } }

@@ -49,8 +49,11 @@ if (fab && chat) {
   // «Печатает…» перед ответом бота — без задержки при «уменьшить движение».
   const bot = text => new Promise(done => {
     const dots = add(el('p', 'msg msg-bot is-typing', 'Печатает…'));
-    setTimeout(() => { dots.classList.remove('is-typing'); dots.textContent = text; scroll(); done(); }, calm ? 0 : 550);
+    setTimeout(() => { dots.classList.remove('is-typing'); dots.textContent = text; scroll(); done(dots); }, calm ? 0 : 550);
   });
+  // Фокус на кнопки и поля переводим только там, где есть мышь: на телефоне фокус на поле сразу открыл бы клавиатуру.
+  const fine = matchMedia('(hover: hover)').matches;
+  const focus = node => { if (fine) node.focus({ preventScroll: true }); };
   const choose = (opts, pick) => {
     const box = add(el('div', 'chat-opts'));
     opts.forEach(o => {
@@ -58,7 +61,7 @@ if (fab && chat) {
       b.type = 'button';
       b.addEventListener('click', () => { box.remove(); user(o); pick(o); });
     });
-    box.firstChild.focus({ preventScroll: true });
+    focus(box.firstChild);
   };
 
   const ask = async i => {
@@ -71,7 +74,7 @@ if (fab && chat) {
   const offers = async () => {
     const list = OFFERS[answers['Формат']];
     if (!list) { answers['Вариант'] = 'индивидуальный'; return contact(); }
-    await bot(`Варианты для формата «${answers['Формат'].toLowerCase()}». Выберите подходящий, а меню и цену менеджер пришлёт отдельно.`);
+    const intro = await bot(`Варианты для формата «${answers['Формат'].toLowerCase()}». Выберите подходящий, а меню и цену менеджер пришлёт отдельно.`);
     const box = add(el('div', 'chat-offers'));
     const pick = v => { box.remove(); user(v); answers['Вариант'] = v; contact(); };
     list.forEach(o => {
@@ -84,7 +87,8 @@ if (fab && chat) {
     const own = box.appendChild(el('button', 'chat-opt', 'Нужен свой вариант'));
     own.type = 'button';
     own.addEventListener('click', () => pick('Нужен свой вариант'));
-    box.querySelector('button').focus({ preventScroll: true });
+    log.scrollTop = intro.offsetTop - 18; // карточки длинные: показываем их с начала, а не с конца
+    focus(box.querySelector('button'));
   };
 
   const contact = async () => {
@@ -104,7 +108,7 @@ if (fab && chat) {
       <p class="chat-status" role="status"></p>`;
     const st = f.querySelector('.chat-status'), send = f.querySelector('[type="submit"]');
     const say = (t, kind = '') => { st.textContent = t; st.dataset.kind = kind; scroll(); };
-    f.elements.name.focus({ preventScroll: true });
+    focus(f.elements.name);
 
     f.addEventListener('submit', async e => {
       e.preventDefault();
@@ -144,6 +148,7 @@ if (fab && chat) {
   const open = on => {
     chat.hidden = !on;
     fab.setAttribute('aria-expanded', on);
+    document.documentElement.classList.toggle('chat-open', on);
     if (!on) return fab.focus();
     if (!started) { started = true; ask(0); }
     else (chat.querySelector('.chat-log button, .chat-log input') || chat.querySelector('.chat-x')).focus({ preventScroll: true });
