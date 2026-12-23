@@ -2,12 +2,14 @@
 // Сайт открывается сразу, если: включено «уменьшить движение», видео не стартовало за 3 с (медленная сеть,
 // запрет автозапуска в режиме энергосбережения iOS) или посетитель кликнул / нажал Esc или Tab.
 const pre = document.querySelector('.preloader');
-if (pre) {
+if (pre && !document.documentElement.classList.contains('is-loading')) pre.remove(); // заставку уже видели (sessionStorage, скрипт в <head>)
+else if (pre) {
   const v = pre.querySelector('video');
   let done = false;
   const finish = () => {
     if (done) return;
     done = true;
+    try { sessionStorage.hlsIntro = 1; } catch {}
     pre.classList.add('is-done');
     document.documentElement.classList.remove('is-loading');
     document.dispatchEvent(new Event('hls:ready')); // motion.js запускает анимацию первого экрана

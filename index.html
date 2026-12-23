@@ -10,11 +10,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500..800&family=Noto+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=14">
+<link rel="stylesheet" href="assets/css/style.css?v=15">
 <script>
 /* Экраны шире 1440 (до 1920): вся страница масштабируется пропорционально макету, без пустых полей по бокам. */
 (function () {
   var r = document.documentElement, z = 1;
+  try { if (sessionStorage.hlsIntro) r.classList.remove('is-loading'); } catch (e) {} /* заставку уже видели в этой вкладке */
   function fit() {
     var n = Math.min(Math.max(r.clientWidth / 1440, 1), 4 / 3);
     if (n === z) return;
@@ -38,19 +39,26 @@
   <div class="hdr-in">
     <a href="#top" class="logo" aria-label="High Level Service — на главную"><img src="assets/img/logo.svg" alt="" width="44" height="53"><span>HIGH LEVEL<small>SERVICE</small></span></a>
     <nav class="nav" aria-label="Основная навигация">
-      <a href="#services">Услуги<svg aria-hidden="true" class="ic" data-icon="lucide:chevron-down" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9l6 6l6-6"/></svg></a>
-      <a href="#about">О компании</a>
-      <a href="#portfolio">Портфолио</a>
-      <a href="#advantages">Преимущества</a>
-      <a href="#testimonials">Отзывы</a>
-      <a href="#contact">Контакты</a>
+      <div class="nav-drop"><a href="services.html">Услуги<svg aria-hidden="true" class="ic" data-icon="lucide:chevron-down" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9l6 6l6-6"/></svg></a>
+      <div class="nav-sub">
+        <a href="diplomatic.html">Дипломатические приемы</a>
+        <a href="weddings.html">Свадьбы</a>
+        <a href="corporate.html">Корпоративные мероприятия</a>
+        <a href="catering.html">Премиальный кейтеринг</a>
+        <a href="menu.html">Меню</a>
+      </div></div>
+      <a href="about.html">О компании</a>
+      <a href="portfolio.html">Портфолио</a>
+      <a href="about.html#advantages">Преимущества</a>
+      <a href="reviews.html">Отзывы</a>
+      <a href="contacts.html">Контакты</a>
     </nav>
     <a href="tel:+998781403505" class="phone"><svg aria-hidden="true" class="ic" data-icon="lucide:phone" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233a14 14 0 0 0 6.392 6.384"/></svg>+998 78 140-35-05</a>
     <a href="#contact" class="btn btn-gold">Оставить заявку<svg aria-hidden="true" class="ic" data-icon="lucide:arrow-right" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg></a>
     <button type="button" class="burger" aria-expanded="false" aria-controls="mnav">Меню</button>
   </div>
   <nav id="mnav" class="mnav" aria-label="Мобильная навигация" hidden>
-    <a href="#services">Услуги</a><a href="#about">О компании</a><a href="#portfolio">Портфолио</a><a href="#advantages">Преимущества</a><a href="#testimonials">Отзывы</a><a href="#contact">Контакты</a>
+    <a href="services.html">Услуги</a><a href="menu.html">Меню мероприятий</a><a href="about.html">О компании</a><a href="portfolio.html">Портфолио</a><a href="about.html#advantages">Преимущества</a><a href="reviews.html">Отзывы</a><a href="contacts.html">Контакты</a>
     <a href="tel:+998781403505" class="mnav-phone">+998 78 140-35-05</a>
   </nav>
 </header>
@@ -77,10 +85,10 @@
 <section id="services" class="services">
   <h2 class="ttl ttl-lines">Наши услуги</h2>
   <div class="cards">
-    <a href="#contact" class="card"><img src="assets/img/svc0.webp" alt="" loading="lazy"><svg aria-hidden="true" class="ic" data-icon="lucide:concierge-bell" xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 20a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1Zm17-4a8 8 0 1 0-16 0m8-12v4m-2-4h4"/></svg><span class="card-t">Дипломатические приемы</span><span class="card-a"><svg aria-hidden="true" class="ic" data-icon="lucide:arrow-right" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg></span></a>
-    <a href="#contact" class="card"><img src="assets/img/svc1.webp" alt="" loading="lazy"><svg aria-hidden="true" class="ic" data-icon="tabler:rings" xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0m10 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0m-7-2V4m10 11V4M3 4h18"/></svg><span class="card-t">Свадьбы</span><span class="card-a"><svg aria-hidden="true" class="ic" data-icon="lucide:arrow-right" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg></span></a>
-    <a href="#contact" class="card"><img src="assets/img/svc2.webp" alt="" loading="lazy"><svg aria-hidden="true" class="ic" data-icon="lucide:briefcase" xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></g></svg><span class="card-t">Корпоративные мероприятия</span><span class="card-a"><svg aria-hidden="true" class="ic" data-icon="lucide:arrow-right" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg></span></a>
-    <a href="#contact" class="card"><img src="assets/img/svc3.webp" alt="" loading="lazy"><svg aria-hidden="true" class="ic" data-icon="lucide:gem" xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10.5 3L8 9l4 13l4-13l-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3zM2 9h20"/></g></svg><span class="card-t">Премиальный кейтеринг</span><span class="card-a"><svg aria-hidden="true" class="ic" data-icon="lucide:arrow-right" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg></span></a>
+    <a href="diplomatic.html" class="card"><img src="assets/img/svc0.webp" alt="" loading="lazy"><svg aria-hidden="true" class="ic" data-icon="lucide:concierge-bell" xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 20a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1Zm17-4a8 8 0 1 0-16 0m8-12v4m-2-4h4"/></svg><span class="card-t">Дипломатические приемы</span><span class="card-a"><svg aria-hidden="true" class="ic" data-icon="lucide:arrow-right" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg></span></a>
+    <a href="weddings.html" class="card"><img src="assets/img/svc1.webp" alt="" loading="lazy"><svg aria-hidden="true" class="ic" data-icon="tabler:rings" xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0m10 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0m-7-2V4m10 11V4M3 4h18"/></svg><span class="card-t">Свадьбы</span><span class="card-a"><svg aria-hidden="true" class="ic" data-icon="lucide:arrow-right" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg></span></a>
+    <a href="corporate.html" class="card"><img src="assets/img/svc2.webp" alt="" loading="lazy"><svg aria-hidden="true" class="ic" data-icon="lucide:briefcase" xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></g></svg><span class="card-t">Корпоративные мероприятия</span><span class="card-a"><svg aria-hidden="true" class="ic" data-icon="lucide:arrow-right" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg></span></a>
+    <a href="catering.html" class="card"><img src="assets/img/svc3.webp" alt="" loading="lazy"><svg aria-hidden="true" class="ic" data-icon="lucide:gem" xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10.5 3L8 9l4 13l4-13l-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3zM2 9h20"/></g></svg><span class="card-t">Премиальный кейтеринг</span><span class="card-a"><svg aria-hidden="true" class="ic" data-icon="lucide:arrow-right" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg></span></a>
   </div>
 </section>
 
@@ -91,7 +99,7 @@
     <p class="kicker">О компании</p>
     <h2 class="ttl">Более 15 лет создаем<br> незабываемые события</h2>
     <p class="about-p">High Level Service — это команда профессионалов,<br> которая превращает мероприятия в особенные<br> и вдохновляющие события.</p>
-    <a href="#advantages" class="btn btn-red">Узнать больше<svg aria-hidden="true" class="ic" data-icon="lucide:arrow-right" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg></a>
+    <a href="about.html" class="btn btn-red">Узнать больше<svg aria-hidden="true" class="ic" data-icon="lucide:arrow-right" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg></a>
   </div>
   <div class="stats" aria-label="Опыт и достижения">
     <div class="stat"><svg aria-hidden="true" class="ic" data-icon="lucide:crown" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294zM5 21h14"/></svg><div><b>15+</b><span>лет опыта</span></div></div>
@@ -203,27 +211,27 @@
   <div class="ftr-top">
     <a href="#top" class="logo" aria-label="High Level Service — на главную"><img src="assets/img/logo.svg" alt="" width="44" height="53"><span>HIGH LEVEL<small>SERVICE</small></span></a>
     <nav class="nav" aria-label="Навигация в подвале">
-      <a href="#services">Услуги<svg aria-hidden="true" class="ic" data-icon="lucide:chevron-down" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9l6 6l6-6"/></svg></a>
-      <a href="#about">О компании</a>
-      <a href="#portfolio">Портфолио</a>
-      <a href="#advantages">Преимущества</a>
-      <a href="#testimonials">Отзывы</a>
-      <a href="#contact">Контакты</a>
+      <a href="services.html">Услуги</a>
+      <a href="about.html">О компании</a>
+      <a href="portfolio.html">Портфолио</a>
+      <a href="about.html#advantages">Преимущества</a>
+      <a href="reviews.html">Отзывы</a>
+      <a href="contacts.html">Контакты</a>
     </nav>
     <a href="tel:+998781403505" class="phone"><svg aria-hidden="true" class="ic" data-icon="lucide:phone" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233a14 14 0 0 0 6.392 6.384"/></svg>+998 78 140-35-05</a>
     <div class="soc">
       <a href="https://www.instagram.com/catering_highlevel/" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true" class="ic" data-icon="lucide:instagram" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8A4 4 0 0 1 16 11.37m1.5-4.87h.01"/></g></svg></a>
       <a href="https://www.facebook.com/HighLevelService/" target="_blank" rel="noopener" aria-label="Facebook"><svg aria-hidden="true" class="ic" data-icon="lucide:facebook" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
-      <a href="https://t.me/" target="_blank" rel="noopener" aria-label="Telegram"><svg aria-hidden="true" class="ic" data-icon="lucide:send" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04zM20.7 3.3L9.34 14.66"/></svg></a>
+      <a href="https://t.me/+998933923331" target="_blank" rel="noopener" aria-label="Telegram"><svg aria-hidden="true" class="ic" data-icon="lucide:send" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04zM20.7 3.3L9.34 14.66"/></svg></a>
     </div>
   </div>
   <div class="ftr-bot">
     <p>© 2026 High Level Service. Все права защищены.</p>
-    <p><a href="#">Политика конфиденциальности</a><span>|</span><a href="#">Условия использования</a></p>
+    <p><a href="privacy.html">Политика конфиденциальности</a><span>|</span><a href="terms.html">Условия использования</a></p>
   </div>
 </footer>
 </div>
-<!-- Мультикнопка: чат-подбор, Telegram, телефоны. Telegram появится, когда в href впишут ссылку на бота (t.me/имя_бота). -->
+<!-- Чат-подбор формата -->
 <div class="mbtn">
   <button class="chat-fab" type="button" aria-controls="chat" aria-expanded="false" aria-label="Открыть чат"><svg aria-hidden="true" class="ic" data-icon="lucide:message-circle" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092a10 10 0 1 0-4.777-4.719"/></svg></button>
 </div>
@@ -244,8 +252,8 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.31/dist/lenis.min.js" defer></script>
-<script src="assets/js/main.js?v=6" defer></script>
-<script src="assets/js/motion.js?v=4" defer></script>
+<script src="assets/js/main.js?v=7" defer></script>
+<script src="assets/js/motion.js?v=5" defer></script>
 <script src="assets/js/chat.js?v=6" defer></script>
 </body>
 </html>
