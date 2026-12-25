@@ -12,6 +12,18 @@ declare(strict_types=1);
 
 const PHONE = '+998 93 392-33-31'; // номер в ответах бота клиентам
 
+/** Готовые ответы клиенту: кнопка в группе => текст. {name} и {id} подставятся. Менять можно свободно, ключи — латиницей. */
+const REPLIES = [
+	'got' => ['Приняли заявку', 'Здравствуйте, {name}! Это High Level Service. Получили вашу заявку №{id}, готовим предложение. Если появятся пожелания, напишите нам.'],
+	'ask' => ['Уточнить детали', 'Здравствуйте, {name}! Это High Level Service. Чтобы посчитать стоимость, подскажите дату и время, число гостей, адрес и формат: фуршет, банкет или кофе-брейк.'],
+	'budget' => ['Спросить бюджет', '{name}, подскажите, на какой бюджет на одного гостя вы рассчитываете? Подберем меню под него.'],
+	'call' => ['Когда позвонить', '{name}, хотим обсудить детали мероприятия по телефону. Когда вам удобно поговорить?'],
+	'missed' => ['Не дозвонились', 'Здравствуйте, {name}! Это High Level Service. Звонили вам по заявке №{id}, но не дозвонились. Напишите, когда удобно поговорить, или позвоните: ' . PHONE . '.'],
+	'busy' => ['Дата занята', '{name}, к сожалению, на вашу дату у нас уже есть заказ. Можно ли перенести мероприятие на другой день?'],
+	'remind' => ['Напомнить о КП', '{name}, удалось посмотреть наше предложение? Если нужно изменить меню или число гостей, пересчитаем.'],
+	'thanks' => ['Поблагодарить', '{name}, спасибо, что выбрали High Level Service! Будем рады, если напишете пару слов о том, как все прошло.'],
+];
+
 $conf = is_file(dirname(__DIR__) . '/hls-config.php') ? require dirname(__DIR__) . '/hls-config.php' : [];
 
 function out(array $data, int $code = 200): never {
@@ -77,6 +89,31 @@ function lead_text(array $l): string {
 }
 function lead_button(array $l): array { return ['reply_markup' => ['inline_keyboard' => [[['text' => 'Подтвердить', 'callback_data' => "ok:{$l['id']}"]]]]]; }
 
+/** Сообщение менеджеру под взятой заявкой: список готовых ответов. */
+function menu(array $l): array {
+	$client = $l['client'] ? 'Клиент подключен к боту, ответ уйдет ему сразу.'
+		: 'Клиент пока не подключен к боту: ответ уйдет, когда он нажмет «Старт». Быстрее открыть готовый текст в WhatsApp или Telegram: кнопки появятся под ним. Телефон: ' . e($l['phone']) . '.';
+	$b = [];
+	foreach (REPLIES as $k => [$title]) $b[] = ['text' => $title, 'callback_data' => "show:{$l['id']}:$k"];
+	return ['text' => "Заявка №{$l['id']}: выберите готовый ответ или пришлите свой <b>ответом на это сообщение</b>, текстом или файлом (PDF). $client",
+		'reply_markup' => ['inline_keyboard' => array_chunk($b, 2)]];
+}
+function reply_text(array $l, string $k): string { return strtr(REPLIES[$k][1], ['{name}' => $l['name'], '{id}' => $l['id']]); }
+
+/** Готовый ответ перед отправкой. */
+function preview(array $l, string $k): array {
+	$text = reply_text($l, $k);
+	$rows = [[['text' => $l['client'] ? 'Отправить клиенту' : 'Отправить, когда нажмет «Старт»', 'callback_data' => "send:{$l['id']}:$k"]]];
+	if (!$l['client']) {
+		$tel = preg_replace('/\D/', '', $l['phone']);
+		if (strlen($tel) === 9) $tel = "998$tel"; // номер без кода страны
+		$t = rawurlencode($text);
+		$rows[] = [['text' => 'WhatsApp', 'url' => "https://wa.me/$tel?text=$t"], ['text' => 'Telegram', 'url' => "https://t.me/+$tel?text=$t"]];
+	}
+	$rows[] = [['text' => 'Другие ответы', 'callback_data' => "menu:{$l['id']}"]];
+	return ['text' => "Заявка №{$l['id']}, текст для клиента:\n\n" . e($text), 'reply_markup' => ['inline_keyboard' => $rows]];
+}
+
 /** Отправить в группу всё, что ещё не ушло. shortcut: повтор — только при следующей заявке или событии бота; нужен строже — cron. */
 function flush_leads(): void {
 	if (!kv('chat')) return;
@@ -121,12 +158,13 @@ function who(array $from): string {
 	return trim(($from['first_name'] ?? '') . ' ' . ($from['last_name'] ?? '')) ?: '@' . ($from['username'] ?? '?');
 }
 
-/** Кнопка «Подтвердить» под заявкой в группе. */
+/** Кнопки в группе: «Подтвердить» под заявкой и готовые ответы. */
 function on_button(array $q): void {
 	$answer = fn(string $text) => tg('answerCallbackQuery', ['callback_query_id' => $q['id'], 'text' => $text]);
 	$msg = $q['message'] ?? [];
-	if ((string) ($msg['chat']['id'] ?? '') !== kv('chat') || !preg_match('/^ok:(\d+)$/', $q['data'] ?? '', $m)) { $answer(''); return; }
-	$id = (int) $m[1];
+	if ((string) ($msg['chat']['id'] ?? '') !== kv('chat') || !preg_match('/^(ok|menu|show|send):(\d+)(?::(\w+))?$/', $q['data'] ?? '', $m)) { $answer(''); return; }
+	$id = (int) $m[2];
+	if ($m[1] !== 'ok') { on_reply_button($m[1], $id, $m[3] ?? '', $msg['message_id'], $q['from'], $answer); return; }
 	// Условие в самом UPDATE: если двое нажали одновременно, заявку получает один.
 	if (!q('UPDATE leads SET manager = ? WHERE id = ? AND manager IS NULL', [who($q['from']), $id])->rowCount()) {
 		$l = lead('id', $id);
@@ -135,12 +173,32 @@ function on_button(array $q): void {
 	}
 	$l = lead('id', $id);
 	tg('editMessageText', ['chat_id' => kv('chat'), 'message_id' => $msg['message_id'], 'parse_mode' => 'HTML', 'text' => lead_text($l)]);
-	$client = $l['client'] ? 'Клиент подключен к боту, предложение уйдет ему сразу.'
-		: 'Клиент пока не подключен к боту: предложение уйдет, когда он нажмет «Старт». Если ему удобнее звонок или WhatsApp, свяжитесь сами: ' . e($l['phone']) . '.';
-	$p = group("Заявка №$id: пришлите предложение <b>ответом на это сообщение</b>, текстом или файлом (PDF). $client",
-		['reply_to_message_id' => $msg['message_id'], 'reply_markup' => ['force_reply' => true, 'selective' => true]]);
+	$menu = menu($l);
+	$p = group($menu['text'], ['reply_to_message_id' => $msg['message_id'], 'reply_markup' => $menu['reply_markup']]);
 	if ($p) q('UPDATE leads SET prompt = ? WHERE id = ?', [$p['message_id'], $id]);
 	$answer("Заявка №$id ваша");
+}
+
+function on_reply_button(string $do, int $id, string $k, int $msg, array $from, callable $answer): void {
+	$l = lead('id', $id);
+	if (!$l || ($do !== 'menu' && !isset(REPLIES[$k]))) { $answer('Этого ответа больше нет'); return; }
+	$edit = fn(array $view) => tg('editMessageText', ['chat_id' => kv('chat'), 'message_id' => $msg, 'parse_mode' => 'HTML'] + $view);
+	if ($do === 'show') { kv("draft_$id", $k); $edit(preview($l, $k)); $answer(''); return; }
+	if ($do === 'send') {
+		// Черновик удаляется при первом нажатии: двойное нажатие не отправит клиенту два сообщения.
+		if (!q('DELETE FROM kv WHERE k = ? AND v = ?', ["draft_$id", $k])->rowCount()) { $answer('Уже отправлено или выбран другой ответ'); return; }
+		$answer('');
+		if ($m = group(e(reply_text($l, $k)))) take_offer($l, $m['message_id'], $from);
+		else { kv("draft_$id", $k); return; } // не ушло — можно нажать ещё раз
+	} else $answer('');
+	$edit(menu($l));
+}
+
+/** Ответ менеджера (сообщение $msg в группе): клиенту сразу или как только он нажмёт «Старт». */
+function take_offer(array $l, int $msg, array $from): void {
+	q('UPDATE leads SET offer = ?, sent = 0, manager = COALESCE(manager, ?) WHERE id = ?', [$msg, who($from), $l['id']]);
+	if (!send_offer($l['id'])) group($l['client'] ? 'Не удалось отправить: клиент мог заблокировать бота. Телефон клиента: ' . e($l['phone'])
+		: 'Ответ сохранен. Клиент еще не подключен к боту: отправлю, как только он нажмет «Старт». Телефон клиента: ' . e($l['phone']), ['reply_to_message_id' => $msg]);
 }
 
 /** Отправить клиенту предложение (копию сообщения менеджера из группы). */
@@ -149,7 +207,7 @@ function send_offer(int $id): bool {
 	if (!$l['client'] || !$l['offer'] || $l['sent']) return false;
 	if (!tg('copyMessage', ['chat_id' => $l['client'], 'from_chat_id' => kv('chat'), 'message_id' => $l['offer']])) return false;
 	q('UPDATE leads SET sent = 1 WHERE id = ?', [$id]);
-	group("Предложение по заявке №$id отправлено клиенту в Telegram.", ['reply_to_message_id' => $l['offer']]);
+	group("Ответ по заявке №$id отправлен клиенту в Telegram.", ['reply_to_message_id' => $l['offer']]);
 	return true;
 }
 
@@ -170,9 +228,7 @@ function on_group(array $m, string $chat): void {
 
 	$reply = ['reply_to_message_id' => $m['message_id']];
 	if ($l = lead('prompt', $to) ?? lead('msg', $to)) {
-		q('UPDATE leads SET offer = ?, sent = 0, manager = COALESCE(manager, ?) WHERE id = ?', [$m['message_id'], who($m['from']), $l['id']]);
-		if (!send_offer($l['id'])) group($l['client'] ? 'Не удалось отправить: клиент мог заблокировать бота. Телефон клиента: ' . e($l['phone'])
-			: 'Предложение сохранено. Клиент еще не подключен к боту: отправлю, как только он нажмет «Старт». Телефон клиента: ' . e($l['phone']), $reply);
+		take_offer($l, $m['message_id'], $m['from']);
 	} elseif ($client = q('SELECT client FROM threads WHERE msg = ?', [$to])->fetchColumn()) {
 		$ok = tg('copyMessage', ['chat_id' => $client, 'from_chat_id' => $chat, 'message_id' => $m['message_id']]);
 		group($ok ? 'Ответ отправлен клиенту.' : 'Не удалось отправить: клиент мог заблокировать бота.', $reply);
