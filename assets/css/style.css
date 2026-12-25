@@ -382,7 +382,7 @@ h1 em { color: var(--gold-d); font-style: italic; }
 
 /* Чат-подбор формата (assets/js/chat.js). Вне .page, поэтому без zoom на 1920. */
 .mbtn { position: fixed; right: 24px; bottom: 24px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
-html.chat-open .mbtn { display: none; }
+html.chat-open .mbtn, html:has(.mnav:not([hidden])) .mbtn { display: none; }
 .chat-fab { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; color: #fff; background: linear-gradient(180deg, #c0152c, #8c0a16); box-shadow: 0 12px 24px -10px rgba(130, 8, 17, .6); transition: filter .2s, transform .2s; }
 .chat-fab:hover { filter: brightness(1.08); }
 .chat-fab:active { transform: scale(.96); }
@@ -519,9 +519,11 @@ ol, ul { list-style: none; }
 /* Ролики с мероприятий */
 .events { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px 20px; margin-top: 30px; }
 .ev-3 { grid-template-columns: repeat(3, 1fr); }
-.ev-7 { grid-template-columns: repeat(12, 1fr); }
-.ev-7 .ev { grid-column: span 3; }
-.ev-7 .ev:nth-child(-n+3) { grid-column: span 4; }
+.ev-2 { grid-template-columns: 1fr 1fr; }
+/* Портфолио: две группы роликов в один ряд */
+.ev-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 0 68px; }
+.ev-pair .sec { padding-left: 0; padding-right: 0; }
+.ev-pair .ttl { font-size: 30px; }
 .ev .ig { border-radius: 14px; }
 .ev img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
 .ev .ig-cap { display: none; }
@@ -596,6 +598,7 @@ main > .cta:last-child { margin-top: 88px; }
   .fmt-list a { grid-template-columns: 200px 1fr auto; gap: 24px; }
   .steps ol { grid-template-columns: 1fr 1fr; }
   .ev-4 { grid-template-columns: 1fr 1fr; }
+  .ev-pair { gap: 24px; padding: 0 32px; } .ev-pair .ttl { font-size: 26px; }
   .fmt { grid-template-columns: 1fr; gap: 28px; }
   .fmt article { grid-template-columns: 260px 1fr; }
   .mosaic-txt { padding-right: 20px; }
@@ -624,9 +627,9 @@ main > .cta:last-child { margin-top: 88px; }
   .split-img img { height: 340px; }
   .split-txt p, .mosaic-txt p { font-size: 16px; }
   .asks { margin: 48px 20px 0; padding: 32px 22px; border-radius: 24px; }
-  .events, .ev-7 { grid-template-columns: 1fr 1fr; gap: 24px 12px; }
-  .ev-7 .ev:nth-child(n) { grid-column: auto; }
-  .ev-3 .ev:first-child, .ev-7 .ev:first-child { grid-column: 1 / -1; }
+  .events { grid-template-columns: 1fr 1fr; gap: 24px 12px; }
+  .ev-pair { grid-template-columns: 1fr; gap: 0; padding: 0 20px; }
+  .ev-3 .ev:first-child { grid-column: 1 / -1; }
   .ev figcaption { font-size: 14.5px; }
   .fmt article { grid-template-columns: 120px 1fr; gap: 18px; } .fmt img { height: 170px; }
   .mosaic-txt { padding-right: 0; } .mosaic .ev { grid-row: auto; grid-column: auto; } .mosaic-wide img { height: 240px; }

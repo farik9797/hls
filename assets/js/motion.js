@@ -10,7 +10,7 @@
   // Плавный скролл колесом мыши; на тач-экранах остаётся родная прокрутка.
   let lenis = null;
   if (window.Lenis) {
-    lenis = new Lenis({ anchors: { offset: -76 } }); // -76: высота липкой шапки
+    lenis = new Lenis({ anchors: true }); // отступ под липкую шапку даёт scroll-margin-top в style.css
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500..800&family=Noto+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=16">
+<link rel="stylesheet" href="assets/css/style.css?v=17">
 <script>
 /* Экраны шире 1440 (до 1920): вся страница масштабируется пропорционально макету, без пустых полей по бокам. */
 (function () {
@@ -52,7 +52,13 @@
         <a href="menu.html">Меню</a>
       </div></div>
       <a href="about.html">О компании</a>
-      <a href="portfolio.html">Портфолио</a>
+      <div class="nav-drop"><a href="portfolio.html">Портфолио<svg aria-hidden="true" class="ic" data-icon="lucide:chevron-down" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9l6 6l6-6"/></svg></a>
+      <div class="nav-sub">
+        <a href="portfolio.html#receptions">Приемы</a>
+        <a href="portfolio.html#forums">Форумы и деловые встречи</a>
+        <a href="portfolio.html#banquets">Банкеты и праздники</a>
+        <a href="portfolio.html#tables">Сервировка</a>
+      </div></div>
       <a href="about.html#advantages">Преимущества</a>
       <a href="reviews.html">Отзывы</a>
       <a href="contacts.html" aria-current="page">Контакты</a>
@@ -64,7 +70,9 @@
   <nav id="mnav" class="mnav" aria-label="Мобильная навигация" hidden>
     <a href="services.html">Услуги</a>
     <a class="mnav-sub" href="diplomatic.html">Дипломатические приемы</a><a class="mnav-sub" href="weddings.html">Свадьбы</a><a class="mnav-sub" href="corporate.html">Корпоративные мероприятия</a><a class="mnav-sub" href="catering.html">Премиальный кейтеринг</a>
-    <a href="menu.html">Меню мероприятий</a><a href="about.html">О компании</a><a href="portfolio.html">Портфолио</a><a href="about.html#advantages">Преимущества</a><a href="reviews.html">Отзывы</a><a href="contacts.html" aria-current="page">Контакты</a>
+    <a href="menu.html">Меню мероприятий</a><a href="about.html">О компании</a><a href="portfolio.html">Портфолио</a>
+    <a class="mnav-sub" href="portfolio.html#receptions">Приемы</a><a class="mnav-sub" href="portfolio.html#forums">Форумы и деловые встречи</a><a class="mnav-sub" href="portfolio.html#banquets">Банкеты и праздники</a><a class="mnav-sub" href="portfolio.html#tables">Сервировка</a>
+    <a href="about.html#advantages">Преимущества</a><a href="reviews.html">Отзывы</a><a href="contacts.html" aria-current="page">Контакты</a>
     <a href="tel:+998781403505" class="mnav-phone">+998 78 140-35-05</a>
     <a href="#contact" data-lead class="btn btn-red">Оставить заявку</a>
   </nav>
@@ -180,7 +188,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.31/dist/lenis.min.js" defer></script>
 <script src="assets/js/main.js?v=8" defer></script>
-<script src="assets/js/motion.js?v=6" defer></script>
+<script src="assets/js/motion.js?v=7" defer></script>
 <script src="assets/js/chat.js?v=7" defer></script>
 </body>
 </html>
