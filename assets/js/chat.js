@@ -1,35 +1,12 @@
 // Чат-подбор формата: бот задаёт вопросы кнопками, показывает варианты услуг и собирает контакт.
-// Заявка уходит туда же, куда форма в «Контактах» (data-endpoint у [data-form]).
+// Заявка уходит туда же, куда форма в «Контактах» (postLead в main.js).
 
-// Варианты по форматам. Сюда HLS вписывает свои пакеты: название, состав, цену («по запросу», если без цены).
-// shortcut: варианты-заглушки до получения состава и цен от клиента; при переносе на WP — вынести в ACF.
-const OFFERS = {
-  'Кофе-брейк': [
-    { title: 'Кофе-брейк · вариант 1', text: '[состав уточнить]', price: 'Цена по запросу' },
-    { title: 'Кофе-брейк · вариант 2', text: '[состав уточнить]', price: 'Цена по запросу' },
-  ],
-  'Фуршет': [
-    { title: 'Фуршет · вариант 1', text: '[состав уточнить]', price: 'Цена по запросу' },
-    { title: 'Фуршет · вариант 2', text: '[состав уточнить]', price: 'Цена по запросу' },
-  ],
-  'Банкет': [
-    { title: 'Банкет · вариант 1', text: '[состав уточнить]', price: 'Цена по запросу' },
-    { title: 'Банкет · вариант 2', text: '[состав уточнить]', price: 'Цена по запросу' },
-  ],
-  'Обед или бизнес-ланч': [
-    { title: 'Обед · вариант 1', text: '[состав уточнить]', price: 'Цена по запросу' },
-    { title: 'Обед · вариант 2', text: '[состав уточнить]', price: 'Цена по запросу' },
-  ],
-  'Свадьба': [
-    { title: 'Свадьба · вариант 1', text: '[состав уточнить]', price: 'Цена по запросу' },
-  ],
-  'Дипломатический приём': [
-    { title: 'Приём · вариант 1', text: '[состав уточнить]', price: 'Цена по запросу' },
-  ],
-};
+// Варианты по форматам. Пока список пуст, чат после вопросов сразу просит контакт.
+// Когда HLS пришлёт пакеты: 'Фуршет': [{ title: 'Название', text: 'Состав', price: 'Цена по запросу' }]
+const OFFERS = { 'Кофе-брейк': [], 'Фуршет': [], 'Банкет': [], 'Обед или бизнес-ланч': [], 'Свадьба': [], 'Дипломатический прием': [] };
 
 const STEPS = [
-  { key: 'Формат', q: 'Здравствуйте! Подберу формат и передам менеджеру, он пришлёт предложение. Что планируете?', opts: [...Object.keys(OFFERS), 'Другое'] },
+  { key: 'Формат', q: 'Здравствуйте! Подберу формат и передам менеджеру, он пришлет предложение. Что планируете?', opts: [...Object.keys(OFFERS), 'Другое'] },
   { key: 'Гостей', q: 'Сколько будет гостей?', opts: ['До 30', '30–100', '100–300', 'Больше 300'] },
   { key: 'Когда', q: 'Когда мероприятие?', opts: ['В ближайшие две недели', 'В течение месяца', 'Позже', 'Дата пока не известна'] },
 ];
@@ -38,7 +15,6 @@ const fab = document.querySelector('.chat-fab'), chat = document.getElementById(
 if (fab && chat) {
   const log = chat.querySelector('.chat-log');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const PHONE = '+998 78 140-35-05';
   const answers = {};
   let started = false;
 
@@ -73,8 +49,8 @@ if (fab && chat) {
 
   const offers = async () => {
     const list = OFFERS[answers['Формат']];
-    if (!list) { answers['Вариант'] = 'индивидуальный'; return contact(); }
-    const intro = await bot(`Варианты для формата «${answers['Формат'].toLowerCase()}». Выберите подходящий, а меню и цену менеджер пришлёт отдельно.`);
+    if (!list?.length) return contact();
+    const intro = await bot(`Варианты для формата «${answers['Формат'].toLowerCase()}». Выберите подходящий, а меню и цену менеджер пришлет отдельно.`);
     const box = add(el('div', 'chat-offers'));
     const pick = v => { box.remove(); user(v); answers['Вариант'] = v; contact(); };
     list.forEach(o => {
@@ -106,7 +82,8 @@ if (fab && chat) {
       </fieldset>
       <input name="comment" placeholder="Пожелания (необязательно)" aria-label="Пожелания" maxlength="500">
       <button type="submit" class="btn btn-red">Отправить</button>
-      <p class="chat-status" role="status"></p>`;
+      <p class="chat-status" role="status"></p>
+      <p class="lead-note">Отправляя заявку, вы соглашаетесь с <a href="privacy.html">политикой конфиденциальности</a>.</p>`;
     const st = f.querySelector('.chat-status'), send = f.querySelector('[type="submit"]');
     const say = (t, kind = '') => { st.textContent = t; st.dataset.kind = kind; scroll(); };
     focus(f.elements.name);
@@ -123,28 +100,26 @@ if (fab && chat) {
         bad[0][0].focus();
         return say('Укажите ' + bad.map(b => b[1]).join(' и ') + '.', 'error');
       }
-      const endpoint = document.querySelector('[data-form]')?.dataset.endpoint;
-      if (!endpoint) return say(`Это превью сайта, заявка не отправлена. Позвоните нам: ${PHONE}`, 'error');
+      if (!leadEndpoint) return say(`Это превью сайта, заявка не отправлена. Позвоните нам: ${PHONE}`, 'error');
 
       const data = new FormData(f);
-      const brief = Object.entries(answers).map(([k, v]) => `${k}: ${v}`).concat(`Связаться: ${data.get('via')}`);
+      const brief = Object.entries(answers).map(([k, v]) => `${k}: ${v}`);
       if (data.get('comment')) brief.push('Пожелания: ' + data.get('comment'));
       data.set('comment', brief.join('\n'));
       data.set('source', 'chat');
       send.disabled = true; send.setAttribute('aria-busy', 'true'); say('Отправляем…');
       try {
-        const r = await fetch(endpoint, { method: 'POST', body: data, signal: AbortSignal.timeout(15000) });
-        if (!r.ok) throw new Error(r.status);
-        const res = await r.json().catch(() => ({}));
+        const res = await postLead(data);
         f.remove();
         const via = data.get('via');
-        if (via === 'Telegram' && res.tg) { // ссылка с кодом заявки: по «Старт» бот узнаёт клиента и пришлёт предложение
-          await bot('Спасибо! Заявку передали менеджеру. Откройте наш бот в Telegram и нажмите «Старт», предложение придёт туда.');
+        if (res.queued) await bot(queuedText(res.id));
+        else if (via === 'Telegram' && res.tg) { // ссылка с кодом заявки: по «Старт» бот узнаёт клиента и пришлет предложение
+          await bot('Спасибо! Заявку передали менеджеру. Откройте наш бот в Telegram и нажмите «Старт», предложение придет туда.');
           const a = add(el('a', 'chat-opt chat-link', 'Открыть бот в Telegram'));
           Object.assign(a, { href: res.tg, target: '_blank', rel: 'noopener' });
         } else await bot(`Спасибо! Заявку передали менеджеру. ${via === 'Звонок' ? 'Он позвонит вам' : 'Предложение пришлём в ' + via}.`);
-      } catch {
-        say(`Не получилось отправить. Проверьте интернет и попробуйте ещё раз или позвоните: ${PHONE}`, 'error');
+      } catch (err) {
+        say(err.message, 'error');
       } finally {
         send.disabled = false; send.removeAttribute('aria-busy');
       }

@@ -10,7 +10,7 @@
   // Плавный скролл колесом мыши; на тач-экранах остаётся родная прокрутка.
   let lenis = null;
   if (window.Lenis) {
-    lenis = new Lenis({ anchors: { offset: innerWidth < 1280 ? -76 : 0 } }); // -76: высота липкой шапки на планшете и телефоне
+    lenis = new Lenis({ anchors: { offset: -76 } }); // -76: высота липкой шапки
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -66,8 +66,8 @@
       scrollTrigger: { trigger: '.stats', start: 'top 85%', once: true } });
   });
 
-  // Параллакс: фото и декор отстают от прокрутки. decor-flowers и decor-satin не двигаем:
-  // в них запечены карточки и стрелки из макета, при сдвиге они вылезут из-под настоящих.
+  // Параллакс: фото и декор отстают от прокрутки. decor-flowers не двигаем:
+  // в нём запечены карточки и стрелки из макета, при сдвиге они вылезут из-под настоящих.
   const drift = (target, trigger, from, to, start = 'top bottom') => document.querySelector(trigger) && gsap.fromTo(target, from, { ...to, ease: 'none',
     scrollTrigger: { trigger, start, end: 'bottom top', scrub: true } });
   drift('.hero-img img', '.hero', { yPercent: 0 }, { yPercent: 12 }, 'top top'); // уходит вниз медленнее страницы; зазор сверху всегда за экраном

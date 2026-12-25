@@ -1,6 +1,6 @@
 // Прелоадер: проигрываем заставку и по её окончании плавно показываем сайт.
-// Сайт открывается сразу, если: включено «уменьшить движение», видео не стартовало за 3 с (медленная сеть,
-// запрет автозапуска в режиме энергосбережения iOS) или посетитель кликнул / нажал Esc или Tab.
+// Ролик ускорен до ~2,6 с, и дольше 3,5 с заставка не держится ни на какой сети. Сайт открывается сразу, если включено
+// «уменьшить движение», автозапуск запрещён (энергосбережение iOS) или посетитель кликнул / нажал Esc или Tab.
 const pre = document.querySelector('.preloader');
 if (pre && !document.documentElement.classList.contains('is-loading')) pre.remove(); // заставку уже видели (sessionStorage, скрипт в <head>)
 else if (pre) {
@@ -16,8 +16,9 @@ else if (pre) {
     setTimeout(() => pre.remove(), 1000);
   };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || v.ended) finish();
-  const stall = setTimeout(finish, 3000);
-  v.addEventListener('playing', () => { clearTimeout(stall); setTimeout(finish, (v.duration - v.currentTime + 1) * 1000 || 10000); }, { once: true });
+  setTimeout(finish, 3500);
+  const fast = () => { v.playbackRate = Math.max(1, v.duration / 2.6); };
+  v.readyState ? fast() : v.addEventListener('loadedmetadata', fast, { once: true });
   v.addEventListener('ended', finish);
   v.addEventListener('error', finish);
   v.play()?.catch(finish);
@@ -25,12 +26,31 @@ else if (pre) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Tab') finish(); });
 }
 
-// Слайдеры: стрелки переставляют карточки по кругу (макет статичный, этого достаточно).
+// Слайдеры: если лента прокручивается (планшет, телефон), стрелки листают её; если всё помещается — переставляют карточки по кругу.
 document.querySelectorAll('[data-slider]').forEach(s => {
   const t = s.querySelector('.track');
-  s.querySelector('[data-next]')?.addEventListener('click', () => t.append(t.firstElementChild));
-  s.querySelector('[data-prev]')?.addEventListener('click', () => t.prepend(t.lastElementChild));
+  const go = dir => {
+    const max = t.scrollWidth - t.clientWidth;
+    if (max < 2) return dir > 0 ? t.append(t.firstElementChild) : t.prepend(t.lastElementChild);
+    const edge = dir > 0 ? t.scrollLeft > max - 2 : t.scrollLeft < 2;
+    t.scrollTo({ left: edge ? (dir > 0 ? 0 : max) : t.scrollLeft + dir * t.firstElementChild.offsetWidth,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  s.querySelector('[data-next]')?.addEventListener('click', () => go(1));
+  s.querySelector('[data-prev]')?.addEventListener('click', () => go(-1));
 });
+
+// Шапка едет за страницей: после начала прокрутки получает фон. Кнопка чата на телефоне и планшете прячется,
+// пока листают вниз, чтобы не закрывать ролики и ссылки (стили — в style.css).
+let lastY = scrollY;
+const onScroll = () => {
+  const c = document.documentElement.classList;
+  c.toggle('is-stuck', scrollY > 24);
+  if (Math.abs(scrollY - lastY) < 8) return;
+  c.toggle('is-down', scrollY > lastY && scrollY > 200);
+  lastY = scrollY;
+};
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
 const burger = document.querySelector('.burger'), mnav = document.getElementById('mnav');
 burger.addEventListener('click', () => {
@@ -112,45 +132,75 @@ document.addEventListener('paste', e => {
 document.addEventListener('focusin', e => { if (e.target.type === 'tel' && !e.target.value) e.target.value = '+998 '; });
 document.addEventListener('focusout', e => { if (e.target.type === 'tel' && /^\+998\s*$/.test(e.target.value)) e.target.value = ''; });
 
-// Форма заявки. Обработчик задаётся в data-endpoint (при переносе на WP — admin-ajax или REST).
-const form = document.querySelector('[data-form]');
-const status = form.querySelector('.form-status'), send = form.querySelector('[type="submit"]');
+// Формы заявки: внизу страницы и в окне. Обработчик — api.php на хостинге.
 const PHONE = '+998 78 140-35-05';
-const say = (text, kind = '') => { status.textContent = text; status.dataset.kind = kind; };
+const lead = document.querySelector('.lead-dlg'), leadForm = lead.querySelector('form'), leadDone = lead.querySelector('.lead-done');
+// На GitHub Pages нет PHP: отправить заявку некуда, говорим об этом честно. Используется и в chat.js.
+const leadEndpoint = location.hostname.endsWith('github.io') ? '' : leadForm.dataset.endpoint;
 
-form.addEventListener('input', e => {
-  if (e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); if (status.dataset.kind === 'error') say(''); }
+const showLead = done => { leadForm.hidden = done; leadDone.hidden = !done; if (!lead.open) lead.showModal(); };
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-lead]');
+  if (!a) return;
+  e.preventDefault(); e.stopPropagation(); // без JS ссылка ведёт к форме внизу; Lenis не должен прокручивать к якорю
+  leadForm.elements.topic.value = a.dataset.lead;
+  leadForm.querySelector('.ttl').textContent = a.dataset.lead ? `Заявка: ${a.dataset.lead.toLowerCase()}` : 'Оставить заявку';
+  if (mnav.contains(a)) { mnav.hidden = true; burger.setAttribute('aria-expanded', false); }
+  showLead(false);
+  if (matchMedia('(hover: hover)').matches) leadForm.elements.name.focus(); // на телефоне фокус сразу открыл бы клавиатуру
+}, true);
+lead.addEventListener('click', e => { if (e.target === lead || e.target.closest('.lead-x, [data-close]')) lead.close(); });
+
+document.querySelectorAll('[data-form]').forEach(form => {
+  const status = form.querySelector('.form-status'), send = form.querySelector('[type="submit"]');
+  const say = (text, kind = '') => { status.textContent = text; status.dataset.kind = kind; };
+
+  form.addEventListener('input', e => {
+    if (e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); if (status.dataset.kind === 'error') say(''); }
+  });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (send.disabled) return;
+    const { name, phone } = form.elements, bad = [];
+    if (name.value.trim().length < 2) bad.push([name, 'имя']);
+    if (!phoneOk(phone.value)) bad.push([phone, 'телефон полностью']);
+    form.querySelectorAll('[aria-invalid]').forEach(i => i.removeAttribute('aria-invalid'));
+    if (bad.length) {
+      bad.forEach(([i]) => i.setAttribute('aria-invalid', 'true'));
+      bad[0][0].focus();
+      return say('Укажите ' + bad.map(b => b[1]).join(' и ') + '.', 'error');
+    }
+    if (!leadEndpoint) return say(`Это превью сайта, заявка не отправлена. Позвоните нам: ${PHONE}`, 'error');
+
+    send.disabled = true; send.setAttribute('aria-busy', 'true'); say('Отправляем заявку…');
+    try {
+      const res = await postLead(new FormData(form));
+      form.reset(); say('');
+      leadDone.querySelector('.lead-p').textContent = res.queued ? queuedText(res.id) : `Заявка №${res.id} у менеджера. Перезвоним по указанному номеру.`;
+      const tg = leadDone.querySelector('[data-tg]');
+      tg.hidden = !res.tg; if (res.tg) tg.href = res.tg;
+      showLead(true); leadDone.focus();
+    } catch (err) {
+      say(err.message, 'error');
+    } finally {
+      send.disabled = false; send.removeAttribute('aria-busy');
+    }
+  });
 });
 
-form.addEventListener('submit', async e => {
-  e.preventDefault();
-  if (send.disabled) return;
-  const { name, phone } = form.elements, bad = [];
-  if (name.value.trim().length < 2) bad.push([name, 'имя']);
-  if (!phoneOk(phone.value)) bad.push([phone, 'телефон полностью']);
-  form.querySelectorAll('[aria-invalid]').forEach(i => i.removeAttribute('aria-invalid'));
-  if (bad.length) {
-    bad.forEach(([i]) => i.setAttribute('aria-invalid', 'true'));
-    bad[0][0].focus();
-    return say('Укажите ' + bad.map(b => b[1]).join(' и ') + '.', 'error');
-  }
-  // shortcut: без data-endpoint (статичное превью) заявку отправить некуда — говорим об этом честно.
-  if (!form.dataset.endpoint) return say(`Это превью сайта, заявка не отправлена. Позвоните нам: ${PHONE}`, 'error');
-
-  send.disabled = true; send.setAttribute('aria-busy', 'true'); say('Отправляем заявку…');
+// Отправка заявки с формы, из окна и из чата. Ошибка — с текстом для посетителя.
+async function postLead(data) {
+  let r, res;
   try {
-    const r = await fetch(form.dataset.endpoint, { method: 'POST', body: new FormData(form), signal: AbortSignal.timeout(15000) });
-    if (!r.ok) throw new Error(r.status);
-    const res = await r.json().catch(() => ({}));
-    form.reset();
-    say('Заявка отправлена. Мы свяжемся с вами по указанному телефону.', 'ok');
-    if (res.tg) status.append(' Предложение можно получить и в ', Object.assign(document.createElement('a'), { href: res.tg, target: '_blank', rel: 'noopener', textContent: 'Telegram' }), '.');
-  } catch {
-    say(`Не удалось отправить заявку. Проверьте интернет и попробуйте ещё раз или позвоните: ${PHONE}`, 'error');
-  } finally {
-    send.disabled = false; send.removeAttribute('aria-busy');
-  }
-});
+    r = await fetch(leadEndpoint, { method: 'POST', body: data, signal: AbortSignal.timeout(15000) });
+    res = await r.json();
+  } catch { throw new Error(`Не удалось отправить заявку. Проверьте интернет и попробуйте еще раз или позвоните: ${PHONE}`); }
+  if (!r.ok || !res.ok) throw new Error(res.error || `Не удалось отправить заявку. Позвоните нам: ${PHONE}`);
+  return res;
+}
+// Заявка сохранена на сервере, но в Telegram менеджеров пока не ушла.
+function queuedText(id) { return `Заявку №${id} сохранили, но менеджер увидит ее не сразу. Если срочно, позвоните: ${PHONE}`; }
 
 // Слайды первого экрана: растворение раз в 6 с, без кнопок. При «уменьшить движение» остаётся первое фото.
 (() => {
