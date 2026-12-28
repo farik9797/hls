@@ -115,10 +115,8 @@ h1 em { color: var(--gold-d); font-style: italic; }
 
 /* Меню, преимущества, проекты — общий фон с цветами справа */
 .mid { position: relative; }
-.decor-flowers { position: absolute; right: 0; top: 16px; width: 165px; height: 866px; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%), linear-gradient(180deg, transparent, #000 110px, #000 calc(100% - 110px), transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 30%), linear-gradient(180deg, transparent, #000 110px, #000 calc(100% - 110px), transparent); mask-composite: intersect; }
-.menu { position: relative; padding-top: 22px; }
-.menu .ttl { font-size: 31px; }
-.menu .sub { margin-top: 7px; }
+/* На картинке выше и ниже цветка остались куски макета (десерт, стрелки), показываем только середину */
+.decor-flowers { position: absolute; right: 0; top: 10px; width: 165px; height: 345px; object-fit: cover; object-position: 0 -300px; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%), linear-gradient(180deg, transparent, #000 80px, #000 calc(100% - 80px), transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 30%), linear-gradient(180deg, transparent, #000 80px, #000 calc(100% - 80px), transparent); mask-composite: intersect; }
 .slider { position: relative; }
 .dishes { margin: 24px 75px 0 81px; }
 .dishes .track { display: flex; height: 211px; overflow: hidden; }
@@ -260,7 +258,6 @@ h1 em { color: var(--gold-d); font-style: italic; }
   .stats { grid-column: 1 / -1; grid-template-columns: repeat(3, auto); justify-content: space-between; margin: 0 32px; padding: 24px 0 0; border-left: 0; border-top: 1px solid; border-image: linear-gradient(90deg, transparent, #c9a46c, transparent) 1; }
 
   .decor-flowers { display: none; }
-  .menu { padding-top: 24px; }
   .dishes { margin: 24px 32px 0; }
   .dishes .track { height: auto; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .dishes .track img { flex: 0 0 auto; width: auto; height: 200px; scroll-snap-align: start; }
@@ -459,7 +456,6 @@ html:not(.is-loading) .preloader:not(.is-done) { display: none; }
 h3, dl, dd, ol, ul { margin: 0; padding: 0; }
 [id] { scroll-margin-top: 90px; }
 .hero-sm .btn-red { margin-top: 24px; }
-.fmt .lnk { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; font-weight: 700; }
 ol, ul { list-style: none; }
 .hero-sm, .hero-sm .hero-img { height: 440px; }
 .hero-sm .hero-in { padding-top: 150px; }
@@ -497,7 +493,7 @@ ol, ul { list-style: none; }
 /* Порядок работы */
 .steps ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 30px; }
 .steps li { padding-top: 22px; border-top: 1.5px solid var(--gold); }
-.steps h3, .fmt h3 { font: 400 24px/1.2 var(--serif); }
+.steps h3 { font: 400 24px/1.2 var(--serif); }
 .steps p { margin-top: 10px; }
 
 /* Фото и текст */
@@ -538,12 +534,6 @@ ol, ul { list-style: none; }
 .mosaic .ev .ig { flex: 1; }
 .mosaic .ev img { height: 100%; }
 .mosaic-wide img { width: 100%; height: 380px; object-fit: cover; border-radius: 14px; }
-
-/* Форматы с фото */
-.fmt { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 48px; margin-top: 30px; }
-.fmt article { display: grid; grid-template-columns: 220px 1fr; align-items: center; gap: 28px; }
-.fmt img { width: 100%; height: 260px; object-fit: cover; border-radius: 14px; }
-.fmt p { margin-top: 10px; font-size: 16px; line-height: 1.6; }
 
 /* О компании: цифры в строку */
 .stats-row { padding: 72px 68px 0; }
@@ -599,8 +589,6 @@ main > .cta:last-child { margin-top: 88px; }
   .steps ol { grid-template-columns: 1fr 1fr; }
   .ev-4 { grid-template-columns: 1fr 1fr; }
   .ev-pair { gap: 24px; padding: 0 32px; } .ev-pair .ttl { font-size: 26px; }
-  .fmt { grid-template-columns: 1fr; gap: 28px; }
-  .fmt article { grid-template-columns: 260px 1fr; }
   .mosaic-txt { padding-right: 20px; }
   .stats-row { padding: 56px 32px 0; } .stats-row .stats { padding: 28px 0; border-image: none; }
   .contacts { grid-template-columns: 1fr 1fr; } .contacts > :first-child { grid-column: 1 / -1; }
@@ -631,7 +619,6 @@ main > .cta:last-child { margin-top: 88px; }
   .ev-pair { grid-template-columns: 1fr; gap: 0; padding: 0 20px; }
   .ev-3 .ev:first-child { grid-column: 1 / -1; }
   .ev figcaption { font-size: 14.5px; }
-  .fmt article { grid-template-columns: 120px 1fr; gap: 18px; } .fmt img { height: 170px; }
   .mosaic-txt { padding-right: 0; } .mosaic .ev { grid-row: auto; grid-column: auto; } .mosaic-wide img { height: 240px; }
   .stats-row .stats { grid-template-columns: 1fr; }
   .tables { grid-template-rows: none; gap: 12px; } .tables img, .tables img:first-child { grid-row: auto; height: 220px; }

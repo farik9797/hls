@@ -50,7 +50,7 @@ if (fab && chat) {
   const offers = async () => {
     const list = OFFERS[answers['Формат']];
     if (!list?.length) return contact();
-    const intro = await bot(`Варианты для формата «${answers['Формат'].toLowerCase()}». Выберите подходящий, а меню и цену менеджер пришлет отдельно.`);
+    const intro = await bot(`Варианты для формата «${answers['Формат'].toLowerCase()}». Выберите подходящий, а точный расчет менеджер пришлет отдельно.`);
     const box = add(el('div', 'chat-offers'));
     const pick = v => { box.remove(); user(v); answers['Вариант'] = v; contact(); };
     list.forEach(o => {
