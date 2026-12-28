@@ -661,7 +661,7 @@ html:has(dialog[open]) { overflow: hidden; }
 
 /* Меню из Word: menu.php, разметка в menu.inc.php */
 .mn-draft { position: fixed; z-index: 21; inset: auto 0 0; padding: 10px 90px 10px 20px; color: #fff; background: var(--wine); font-weight: 700; text-align: center; }
-.mn-nav { position: sticky; z-index: 10; top: 0; margin-top: 104px; background: rgba(248, 244, 239, .96); border-bottom: 1px solid var(--line); }
+.mn-nav { position: sticky; z-index: 10; top: 0; margin-top: 104px; background: #f8f4ef; border-bottom: 1px solid var(--line); }
 .mn-nav div { display: flex; gap: 28px; overflow-x: auto; padding: 0 68px; scrollbar-width: none; }
 .mn-nav a { flex-shrink: 0; padding: 14px 0; font-weight: 700; transition: color .2s; }
 .mn-nav a:hover { color: var(--wine); }
@@ -718,14 +718,27 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 @media (max-width: 767px) {
   .mn-nav div, .mn { padding-left: 20px; padding-right: 20px; }
-  .mn-nav div { gap: 22px; }
-  .mn-sec { padding-top: 48px; gap: 24px; }
-  .mn-head h2 { gap: 16px; font-size: 25px; }
+  .mn-nav { margin-top: 20px; }
+  .mn-nav div { gap: 20px; padding-right: 48px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); } /* край тает: видно, что разделы листаются вбок */
+  .mn-nav a { font-size: 14px; }
+  .mn-sec { padding-top: 36px; gap: 18px; }
+  .mn-head h2 { gap: 14px; font-size: 20px; }
+  .mn-row h3, .mn-row b, .mn-free .mn-row h3, .mn-free .mn-sec > ul > li::before { font-size: 16px; }
+  .mn-free .mn-sec > ul > li { padding-left: 28px; }
+  .mn-sec li ul, .mn-sec li p, .mn-free .mn-extra h3, .mn-end p { font-size: 15px; }
+  .mn-sec li ul { gap: 5px; margin-top: 6px; }
+  .mn-sec li li { padding-left: 16px; text-wrap: pretty; }
+  .mn-sec li li::before { width: 5px; height: 5px; }
   .mn-free .mn-sec > ul { width: 100%; }
-  .mn-sec > ul { gap: 22px; }
-  .mn-end { margin-top: 56px; padding: 52px 20px 56px; }
-  .mn-end a { font-size: 22px; }
-  .hero-mn h1.long { font-size: 31px; }
-  .mn-when { gap: 10px 16px; margin-top: 18px; font-size: 17px; }
-  .mn-when span + span { padding-left: 16px; }
+  .mn-sec > ul { gap: 18px; }
+  .mn-end { margin-top: 44px; padding: 40px 20px 44px; }
+  .mn-end a { margin-top: 20px; font-size: 19px; }
+  .mn-end img { width: 60px; height: auto; }
+  .hero-mn .hero-img { height: 190px; }
+  .hero-mn .logo { margin-bottom: 16px; }
+  .hero-mn h1.long { font-size: 26px; }
+  .mn-when { gap: 8px 14px; margin-top: 14px; font-size: 15px; }
+  .mn-when span { gap: 8px; }
+  .mn-when .ic { width: 20px; height: 20px; }
+  .mn-when span + span { padding-left: 14px; }
 }
