@@ -247,8 +247,10 @@ function on_menu_file(array $m): void {
 
 	$items = array_merge(...array_column($menu['sections'], 'items'));
 	$noPrice = count(array_filter($items, fn($i) => $i['price'] === ''));
-	$t = '<b>Черновик: ' . e($menu['title']) . "</b>\nБлюд: " . count($items) . ($noPrice ? ", без цены: $noPrice" : '') . "\n";
-	foreach ($menu['sections'] as $s) $t .= "\n" . e($s['name'] ?: 'Без раздела') . ($s['items'] ? ': ' . count($s['items']) : '');
+	if ($noPrice === count($items)) $noPrice = 0; // меню приёма: цен нет совсем, так и задумано
+	$count = fn(array $items) => array_sum(array_map(fn($i) => max(1, count($i['subs'] ?? [])), $items));
+	$t = '<b>Черновик: ' . e($menu['title']) . "</b>\n" . ($menu['info'] ? e(implode(', ', $menu['info'])) . "\n" : '') . 'Блюд и напитков: ' . $count($items) . ($noPrice ? ", без цены: $noPrice" : '') . "\n";
+	foreach ($menu['sections'] as $s) $t .= "\n" . e($s['name'] ?: 'Без раздела') . ($s['items'] ? ': ' . $count($s['items']) : '');
 	$say(mb_strimwidth($t, 0, 3500, '…') . "\n\nОткройте черновик и сверьте с файлом. Если все верно, опубликуйте.", ['reply_markup' => ['inline_keyboard' => [
 		[['text' => 'Посмотреть черновик', 'url' => SITE_URL . "menu.php?draft={$menu['id']}"]],
 		[['text' => 'Опубликовать', 'callback_data' => "sitepub:{$menu['id']}"], ['text' => 'Отменить', 'callback_data' => "siteno:{$menu['id']}"]]]]]);

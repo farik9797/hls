@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><!-- превью: убрать при переносе на боевой домен -->
-<title>Меню | High Level Service</title>
-<meta name="description" content="Меню High Level Service: блюда для банкета, фуршета и кофе-брейка в Ташкенте.">
-<meta property="og:title" content="Меню | High Level Service">
-<meta property="og:description" content="Меню High Level Service: блюда для банкета, фуршета и кофе-брейка в Ташкенте.">
+<title>Меню приема | High Level Service</title>
+<meta name="description" content="Меню мероприятия, которое обслуживает High Level Service.">
+<meta property="og:title" content="Меню приема | High Level Service">
+<meta property="og:description" content="Меню мероприятия, которое обслуживает High Level Service.">
 <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="High Level Service">
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500..800&family=Noto+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=19">
+<link rel="stylesheet" href="assets/css/style.css?v=20">
 <script>
 /* Экраны шире 1440 (до 1920): вся страница масштабируется пропорционально макету, без пустых полей по бокам. */
 (function () {
@@ -79,13 +79,13 @@
 </header>
 
 <main id="main" tabindex="-1">
-<?php if (!empty($menu['draft'])): ?><p class="mn-draft">Черновик: посетители его не видят. Опубликовать можно кнопкой в Telegram.</p><?php endif ?><section class="hero hero-sm">
+<?php if (!empty($menu['draft'])): ?><p class="mn-draft">Черновик: посетители его не видят. Опубликовать можно кнопкой в Telegram.</p><?php endif ?><section class="hero hero-sm hero-mn">
   <div class="hero-img"><img src="assets/img/pg-menu.webp" alt="" class="on" fetchpriority="high" style="object-position: 50% 50%"></div>
   <svg class="hero-wave" aria-hidden="true" viewBox="0 0 1440 210" preserveAspectRatio="none"><defs><clipPath id="hw-clip"><rect width="1440" height="101"/></clipPath></defs><path class="hw-top" d="M0 98L0 196C120 120 250 82 420 80L420 98Z"/><path class="hw-fill" clip-path="url(#hw-clip)" d="M0 196C120 120 250 82 420 80C540 77 660 99 760 99C820 99 880 95.3 916 80A640 122 0 0 1 1440 8.5L1440 101L0 101Z"/><path d="M0 196C120 120 250 82 420 80C540 77 660 99 760 99C820 99 880 95.3 916 80A640 122 0 0 1 1440 8.5" fill="none" stroke="#be965b" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>
   <div class="hero-in">
     <nav class="crumbs" aria-label="Вы здесь"><ol><li><a href="index.html">Главная</a></li><li aria-current="page">Меню</li></ol></nav>
-    <h1><?= menu_e($menu['title']) ?></h1>
-    <p class="lead">Выберите блюда, а мы посчитаем их на ваше число гостей.</p><a href="#contact" class="btn btn-red" data-lead="Меню">Оставить заявку<svg aria-hidden="true" class="ic" data-icon="lucide:arrow-right" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg></a>
+    <h1<?= mb_strlen($menu['title']) > 28 ? ' class="long"' : '' ?>><?= menu_e($menu['title']) ?></h1>
+    <?php if ($menu['info']): ?><ul class="mn-info"><li><?= implode('</li><li>', array_map('menu_e', $menu['info'])) ?></li></ul><?php endif ?>
   </div>
 </section><?= menu_html($menu) ?>
 

@@ -2,7 +2,8 @@
 /**
  * Меню из Word: чтение .docx и вывод на menu.php.
  * Опубликованное меню — ../hls-data/menu.json, присланный файл до подтверждения — ../hls-data/menu-draft.json.
- * Тексты, граммовки и цены показываются так, как написаны в файле: ничего не досчитываем и не выбрасываем.
+ * Тексты, граммовки и цены показываются так, как написаны в файле: ничего не досчитываем и не выбрасываем
+ * (убираем только номера и точку в конце пронумерованных блюд).
  */
 declare(strict_types=1);
 
@@ -36,7 +37,7 @@ function menu_xml(ZipArchive $z, string $name): ?DOMXPath {
 	return $x;
 }
 
-/** Абзац → строки ['t' => текст, 'style' => heading|title|'', 'bold', 'caps', 'it']. */
+/** Абзац → строки ['t' => текст, 'style' => heading|title|'', 'bold', 'caps', 'it', 'num' => номер «1.» или 0, 'list' => id автосписка, 'in' => с отступом]. */
 function menu_par(DOMXPath $x, DOMElement $p, array $styles): array {
 	$text = ''; $bold = $it = true;
 	foreach ($x->query('.//w:r[not(ancestor::w:del) and not(ancestor::mc:Fallback)]', $p) as $r) {
@@ -48,12 +49,20 @@ function menu_par(DOMXPath $x, DOMElement $p, array $styles): array {
 		unset($flag);
 	}
 	$style = $styles[$x->evaluate('string(w:pPr/w:pStyle/@w:val)', $p)] ?? '';
+	$list = $x->evaluate('string(w:pPr/w:numPr/w:numId/@w:val)', $p); $lvl = (int) $x->evaluate('string(w:pPr/w:numPr/w:ilvl/@w:val)', $p);
+	if ($list === '0') $list = '';
+	$bullet = $list !== '' && ($lvl > 0 || ($styles["num$list"] ?? '') === 'bullet');
+	$ind = $bullet || $x->evaluate('sum(w:pPr/w:ind/@w:left|w:pPr/w:ind/@w:start|w:pPr/w:ind/@w:firstLine)', $p) >= 400;
 	$out = [];
 	foreach (explode("\n", $text) as $line) {
-		$line = menu_clean($line);
+		$in = $ind || preg_match('/^[\s\x{a0}]{2,}|^\t/u', $line);
+		$line = trim(menu_clean($line));
+		$num = $list !== '' && !$bullet && !$out ? 1 : 0;
+		if (preg_match('/^(\d{1,2})[.)]\s*(?!\d)(.+)$/u', $line, $m)) [$num, $line] = [(int) $m[1], $m[2]];
+		$line = preg_replace('/,(?=\p{L})/u', ', ', $line);
 		if (preg_replace('/[\s._–—-]+/u', '', $line) === '') continue;
 		$letters = preg_replace('/\P{L}/u', '', $line);
-		$out[] = ['t' => $line, 'style' => $style, 'bold' => $bold, 'it' => $it, 'caps' => mb_strlen($letters) > 2 && mb_strtoupper($letters) === $letters];
+		$out[] = ['t' => $line, 'num' => $num, 'list' => $bullet ? '' : $list, 'in' => (bool) $in, 'style' => $style, 'bold' => $bold, 'it' => $it, 'caps' => mb_strlen($letters) > 2 && mb_strtoupper($letters) === $letters];
 	}
 	return $out;
 }
@@ -146,7 +155,7 @@ function menu_table(DOMXPath $x, DOMElement $tbl, array $styles): ?array {
 	return $long && !$map ? null : $out;
 }
 
-/** @return array{title:string, sections:list<array{name:string, price:string, notes:list<string>, items:list<array>}>} */
+/** @return array{title:string, info:list<string>, sections:list<array{name:string, price:string, notes:list<string>, items:list<array>}>} */
 function menu_parse(string $file): array {
 	if (!class_exists('ZipArchive')) throw new RuntimeException('На сервере выключен модуль zip.');
 	$z = new ZipArchive();
@@ -156,6 +165,8 @@ function menu_parse(string $file): array {
 		$n = mb_strtolower($s->evaluate('string(w:name/@w:val)', $st));
 		$styles[$st->getAttributeNS(W, 'styleId')] = str_starts_with($n, 'heading') || str_starts_with($n, 'заголовок') ? 'heading' : ($n === 'title' || $n === 'название' ? 'title' : '');
 	}
+	if ($s = menu_xml($z, 'word/numbering.xml')) foreach ($s->query('//w:num') as $n) // автосписки: точки или номера
+		$styles['num' . $n->getAttributeNS(W, 'numId')] = $s->evaluate('string(//w:abstractNum[@w:abstractNumId="' . (int) $s->evaluate('string(w:abstractNumId/@w:val)', $n) . '"]/w:lvl[@w:ilvl="0"]/w:numFmt/@w:val)');
 	$z->close();
 
 	$lines = [];
@@ -175,34 +186,64 @@ function menu_parse(string $file): array {
 	// Чем в этом файле выделены разделы: стилем заголовка, ПРОПИСНЫМИ или жирным.
 	$has = fn(string $k, mixed $v) => (bool) array_filter($lines, fn($l) => ($l[$k] ?? null) === $v);
 	$mark = $has('style', 'heading') ? 'style' : ($has('caps', true) ? 'caps' : 'bold');
-	$title = ''; $sections = []; $cur = null; $prevHead = false;
-	foreach ($lines as $l) {
-		if (isset($l['i'])) {
-			$cur ??= ['name' => '', 'price' => '', 'notes' => [], 'items' => []];
-			$cur['items'][] = $l['i']; $prevHead = false; continue;
-		}
+	// Меню приёма: блюда пронумерованы, под «Ассорти канапе:» — строки без номера. Раздел — строка без номера, после которой счёт идёт с единицы.
+	$nums = array_filter($lines, fn($l) => !empty($l['num']));
+	$numbered = count($nums) > 1;
+	$plain = !array_filter($nums, fn($l) => $l['bold']); // жирный выделяет разделы, только если сами блюда не жирные
+	$list = ''; $open = false; $heads = [];
+	foreach ($lines as $k => $l) {
+		if (isset($l['i'])) { $heads[$k] = $open = false; continue; }
 		$t = $l['t']; $p = menu_item($t);
-		$free = $p['price'] === '' && $p['weight'] === '';
+		$free = $p['price'] === '' && $p['weight'] === ''; $short = mb_strlen($t) <= 70;
 		$set = (bool) preg_match('/^(меню|сет|пакет|вариант|set)\b/iu', $t); // «Меню №1 — 350 000 сум» — раздел с ценой
-		$head = $l['style'] !== '' || (mb_strlen($t) <= 70 && ($free || $set) && ($mark === 'style' ? false : $l[$mark]) )
-			|| ($free && mb_strlen($t) <= 70 && str_ends_with($t, ':')) || ($free && !empty($l['cell']) && mb_strlen($t) <= 70);
-		if ($head) {
-			$h = menu_item(rtrim($t, ' :'), false);
+		if ($l['num']) { $heads[$k] = false; $open = str_ends_with($t, ':'); $list = $l['list']; continue; }
+		$next = $lines[$k + 1] ?? [];
+		$first = !empty($next['num']) && $next['num'] === 1 && ($next['list'] === '' || $next['list'] !== $list || !$open);
+		$head = $l['style'] !== '' || ($free && $short && str_ends_with($t, ':')) || ($free && $short && !empty($l['cell']))
+			|| ($numbered ? $short && ($first || array_filter($heads) && !$l['in'] && ($l['caps'] || ($plain && $l['bold'])))
+				: $short && ($free || $set) && $mark !== 'style' && $l[$mark]);
+		if ($heads[$k] = $head) $open = false;
+	}
+
+	$title = ''; $info = []; $sections = []; $cur = null; $prevHead = false;
+	$new = fn(string $name = '', string $price = '') => ['name' => $name, 'price' => $price, 'notes' => [], 'items' => []];
+	// Строки до первого раздела — о самом приёме: название, число гостей, дата, начало.
+	$firstHead = array_search(true, $heads, true);
+	if ($firstHead && !array_filter(array_slice($lines, 0, $firstHead), fn($l) => isset($l['i']) || menu_item($l['t'])['price'] !== '')) {
+		foreach (array_splice($lines, 0, $firstHead) as $l) {
+			$t = preg_replace('/(?<!\.)\.$/u', '', $l['t']);
+			if ($title === '') $title = $t;
+			else $info[] = preg_match('/^меню\s*\(?\s*(\d{1,2}\.\d{1,2}\.\d{2,4})\s*\)?$/iu', $t, $m) ? $m[1] : $t;
+		}
+		$heads = array_slice($heads, $firstHead);
+	}
+	foreach ($lines as $k => $l) {
+		if (isset($l['i'])) { $cur ??= $new(); $cur['items'][] = $l['i']; $prevHead = false; continue; }
+		$t = $l['t'];
+		if ($heads[$k]) {
 			if ($l['style'] === 'title' && $title === '') { $title = $t; continue; }
+			$h = menu_item(rtrim($t, ' :'), false);
 			if ($prevHead && $title === '' && !$sections && !$cur['notes'] && $cur['price'] === '') $title = $cur['name']; // два заголовка подряд в начале: первый — название меню
 			elseif ($cur) $sections[] = $cur;
-			$cur = ['name' => $h['name'], 'price' => $h['price'], 'notes' => [], 'items' => []]; $prevHead = true; continue;
+			$cur = $new($h['name'], $h['price']); $prevHead = true; continue;
 		}
-		$prevHead = false;
-		$cur ??= ['name' => '', 'price' => '', 'notes' => [], 'items' => []];
+		$prevHead = false; $cur ??= $new();
 		$last = count($cur['items']) - 1;
-		if ($free && $last >= 0 && $cur['items'][$last]['desc'] === '' && ($l['it'] || preg_match('/^[\p{Ll}(]/u', $t))) $cur['items'][$last]['desc'] = trim($t, '()'); // строка состава под блюдом
+		if ($numbered) $t = preg_replace('/(?<!\.|\bгр|\bшт|\bмл)\.$/u', '', $t);
+		if ($l['num']) {
+			$group = str_ends_with($t, ':');
+			$cur['items'][] = menu_item(rtrim($t, ' :'), !$group) + ['subs' => [], 'open' => $group];
+			continue;
+		}
+		if ($last >= 0 && isset($cur['items'][$last]['subs']) && ($cur['items'][$last]['open'] || $l['in'])) { $cur['items'][$last]['subs'][] = $t; continue; }
+		$p = menu_item($t); $free = $p['price'] === '' && $p['weight'] === '';
+		if ($free && $last >= 0 && $cur['items'][$last]['desc'] === '' && (($l['it'] && !$numbered) || preg_match('/^[\p{Ll}(]/u', $t))) $cur['items'][$last]['desc'] = trim($t, '()'); // строка состава под блюдом
 		elseif ($free && (mb_strlen($t) > 110 || preg_match('/^\*|[.!?]$/u', $t))) $cur['notes'][] = $t;
 		else $cur['items'][] = $p;
 	}
 	if ($cur) $sections[] = $cur;
 	if (!array_sum(array_map(fn($s) => count($s['items']), $sections))) throw new RuntimeException('В файле не нашлось блюд. Проверьте, что меню набрано текстом или таблицей, а не вставлено картинкой.');
-	return ['title' => $title ?: 'Меню', 'sections' => $sections];
+	return ['title' => $title ?: 'Меню', 'info' => $info, 'sections' => $sections];
 }
 
 /* ---------- Страница ---------- */
@@ -220,11 +261,12 @@ function menu_html(array $menu): string {
 		$li = '';
 		foreach ($s['items'] as $i) {
 			$li .= '<li><div class="mn-row"><h3>' . menu_e($i['name']) . '</h3>' . ($i['price'] !== '' ? '<i></i><b>' . menu_e($i['price']) . '</b>' : '') . '</div>'
+				. (!empty($i['subs']) ? '<ul><li>' . implode('</li><li>', array_map('menu_e', $i['subs'])) . '</li></ul>' : '')
 				. ($i['desc'] !== '' ? '<p>' . menu_e($i['desc']) . '</p>' : '') . ($i['weight'] !== '' ? '<small>' . menu_e($i['weight']) . '</small>' : '') . '</li>';
 		}
 		$body .= "<section class=\"mn-sec\" id=\"m$n\"><div class=\"mn-head\">" . ($s['name'] !== '' ? '<h2>' . menu_e($s['name']) . '</h2>' : '') . "$price$notes</div><ul>$li</ul></section>";
 	}
-	return (substr_count($nav, '<a') > 1 ? "<nav class=\"mn-nav\" aria-label=\"Разделы меню\"><div>$nav</div></nav>" : '') . "<div class=\"mn\">$body</div>";
+	return (substr_count($nav, '<a') > 1 ? "<nav class=\"mn-nav\" aria-label=\"Разделы меню\"><div>$nav</div></nav>" : '') . "<div class=\"mn" . (array_filter(array_merge(...array_column($menu['sections'], 'items')), fn($i) => $i['price'] !== '') ? '' : ' mn-free') . "\">$body</div>";
 }
 
 /** Что показать на menu.php: черновик по секретной ссылке, опубликованное меню или переход к услугам, пока меню нет. */
