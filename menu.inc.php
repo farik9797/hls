@@ -207,7 +207,7 @@ function menu_parse(string $file): array {
 
 	$title = ''; $info = []; $sections = []; $cur = null; $prevHead = false;
 	$new = fn(string $name = '', string $price = '') => ['name' => $name, 'price' => $price, 'notes' => [], 'items' => []];
-	// Строки до первого раздела — о самом приёме. На страницу идёт только название; гости, дата и начало остаются в сообщении бота.
+	// Строки до первого раздела — о самом приёме. На страницу идут название, дата и время (menu_when), остальное остаётся в сообщении бота.
 	$firstHead = array_search(true, $heads, true);
 	if ($firstHead && !array_filter(array_slice($lines, 0, $firstHead), fn($l) => isset($l['i']) || menu_item($l['t'])['price'] !== '')) {
 		foreach (array_splice($lines, 0, $firstHead) as $l) {
@@ -250,23 +250,59 @@ function menu_parse(string $file): array {
 
 function menu_e(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 
+/** Дата и время приёма из строк под названием; rest — то, чего на странице нет (число гостей и прочее). */
+function menu_when(array $menu): array {
+	$months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+	$w = ['date' => '', 'time' => '', 'rest' => []];
+	foreach ($menu['info'] ?? [] as $t) {
+		$used = false;
+		if ($w['date'] === '' && preg_match('/\b(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})\b/', $t, $m) && isset($months[$m[2] - 1])) {
+			$w['date'] = (int) $m[1] . ' ' . $months[$m[2] - 1] . ' ' . (strlen($m[3]) === 2 ? '20' : '') . $m[3];
+			$t = str_replace($m[0], '', $t); $used = true;
+		} elseif ($w['date'] === '' && preg_match('/\b\d{1,2}\s+(?:' . implode('|', $months) . ')(?:\s+\d{4})?/iu', $t, $m)) {
+			$w['date'] = $m[0]; $t = str_replace($m[0], '', $t); $used = true;
+		}
+		$sep = preg_match('/начал|время/iu', $t) ? '[:.]' : ':';
+		if ($w['time'] === '' && preg_match("/\\b\\d{1,2}$sep\\d{2}(?:\\s*[-–—]\\s*\\d{1,2}$sep\\d{2})?\\b/u", $t, $m)) { $w['time'] = str_replace('.', ':', $m[0]); $used = true; }
+		if (!$used) $w['rest'][] = $t;
+	}
+	return $w;
+}
+
+/** Фото к разделу по его названию (кадры с приёмов, tools/make-covers.py); порядок важен: «горячие напитки» — это бар. */
+const MENU_PHOTOS = [
+	'bar' => '/\bбар\b|напит|кофе|вино|коктейл/iu', 'dessert' => '/десерт|сладк|торт|пирожн/iu', 'bake' => '/выпеч|пирож|слойк|хлеб/iu',
+	'hot' => '/горяч|мангал|шашл|гриль|основн/iu', 'cold' => '/закуск|канапе|салат|фуршет/iu',
+];
+
 /** Разделы без блюд, за которыми идёт следующий раздел, — общие заголовки («Банкетное меню» над «Салаты»). */
 function menu_html(array $menu): string {
-	$nav = $body = '';
-	foreach ($menu['sections'] as $n => $s) {
+	$sections = [];
+	foreach ($menu['sections'] as $s) { // «Соус: барбекю» — не отдельный раздел, а строка под блюдами, к которым он подан
+		$last = array_key_last($sections);
+		if ($last !== null && $sections[$last]['items'] && preg_match('/^соус/iu', $s['name']) && $s['price'] === '' && !array_filter($s['items'], fn($i) => $i['price'] . $i['weight'] . $i['desc'] !== '' || !empty($i['subs'])))
+			$sections[$last]['items'][] = ['name' => $s['name'], 'desc' => '', 'weight' => '', 'price' => '', 'subs' => array_column($s['items'], 'name'), 'extra' => true];
+		else $sections[] = $s;
+	}
+	$nav = $body = ''; $photos = MENU_PHOTOS;
+	foreach ($sections as $n => $s) {
 		$price = $s['price'] !== '' ? '<p class="mn-set">' . menu_e($s['price']) . '</p>' : '';
 		$notes = implode('', array_map(fn($t) => '<p>' . menu_e($t) . '</p>', $s['notes']));
 		if ($s['name'] !== '' && $s['items']) $nav .= "<a href=\"#m$n\">" . menu_e($s['name']) . '</a>';
 		if (!$s['items']) { $body .= "<div class=\"mn-group\" id=\"m$n\"><h2 class=\"ttl\">" . menu_e($s['name']) . "</h2>$price$notes</div>"; continue; }
 		$li = '';
 		foreach ($s['items'] as $i) {
-			$li .= '<li><div class="mn-row"><h3>' . menu_e($i['name']) . '</h3>' . ($i['price'] !== '' ? '<i></i><b>' . menu_e($i['price']) . '</b>' : '') . '</div>'
+			$li .= (empty($i['extra']) ? '<li>' : '<li class="mn-extra">') . '<div class="mn-row"><h3>' . menu_e($i['name']) . '</h3>' . ($i['price'] !== '' ? '<i></i><b>' . menu_e($i['price']) . '</b>' : '') . '</div>'
 				. (!empty($i['subs']) ? '<ul><li>' . implode('</li><li>', array_map('menu_e', $i['subs'])) . '</li></ul>' : '')
 				. ($i['desc'] !== '' ? '<p>' . menu_e($i['desc']) . '</p>' : '') . ($i['weight'] !== '' ? '<small>' . menu_e($i['weight']) . '</small>' : '') . '</li>';
 		}
-		$body .= "<section class=\"mn-sec\" id=\"m$n\"><div class=\"mn-head\">" . ($s['name'] !== '' ? '<h2>' . menu_e($s['name']) . '</h2>' : '') . "$price$notes</div><ul>$li</ul></section>";
+		$ph = '';
+		foreach ($photos as $k => $re) if (preg_match($re, $s['name'])) { $ph = $k; unset($photos[$k]); break; } // одно фото — один раз на странице
+		$body .= "<section class=\"mn-sec\" id=\"m$n\"" . ($ph ? ' data-ph' : '') . (count($s['items']) > 4 ? ' data-long' : '') . '><div class="mn-head">' . ($s['name'] !== '' ? '<h2>' . menu_e($s['name']) . '</h2>' : '') . "$price$notes</div>"
+			. ($ph ? "<img src=\"assets/img/mn-$ph.webp\" alt=\"\" loading=\"lazy\">" : '') . "<ul>$li</ul></section>";
 	}
-	return (substr_count($nav, '<a') > 1 ? "<nav class=\"mn-nav\" aria-label=\"Разделы меню\"><div>$nav</div></nav>" : '') . "<div class=\"mn" . (array_filter(array_merge(...array_column($menu['sections'], 'items')), fn($i) => $i['price'] !== '') ? '' : ' mn-free') . "\">$body</div>";
+	return (substr_count($nav, '<a') > 1 ? "<nav class=\"mn-nav\" aria-label=\"Разделы меню\"><div>$nav</div></nav>" : '') . "<div class=\"mn" . (array_filter(array_merge(...array_column($sections, 'items')), fn($i) => $i['price'] !== '') ? '' : ' mn-free') . "\">$body</div>"
+		. '<div class="mn-end"><p>High Level Service</p><p>С уважением и наилучшими пожеланиями</p></div>';
 }
 
 /** Что показать на menu.php: черновик по секретной ссылке, опубликованное меню или переход к услугам, пока меню нет. */

@@ -249,7 +249,7 @@ function on_menu_file(array $m): void {
 	$noPrice = count(array_filter($items, fn($i) => $i['price'] === ''));
 	if ($noPrice === count($items)) $noPrice = 0; // меню приёма: цен нет совсем, так и задумано
 	$count = fn(array $items) => array_sum(array_map(fn($i) => max(1, count($i['subs'] ?? [])), $items));
-	$t = '<b>Черновик: ' . e($menu['title']) . "</b>\n" . ($menu['info'] ? 'На странице не показываем: ' . e(implode(', ', $menu['info'])) . "\n" : '') . 'Блюд и напитков: ' . $count($items) . ($noPrice ? ", без цены: $noPrice" : '') . "\n";
+	$t = '<b>Черновик: ' . e($menu['title']) . "</b>\n" . (($hid = menu_when($menu)['rest']) ? 'На странице не показываем: ' . e(implode(', ', $hid)) . "\n" : '') . 'Блюд и напитков: ' . $count($items) . ($noPrice ? ", без цены: $noPrice" : '') . "\n";
 	foreach ($menu['sections'] as $s) $t .= "\n" . e($s['name'] ?: 'Без раздела') . ($s['items'] ? ': ' . $count($s['items']) : '');
 	$say(mb_strimwidth($t, 0, 3500, '…') . "\n\nОткройте черновик и сверьте с файлом. Если все верно, опубликуйте.", ['reply_markup' => ['inline_keyboard' => [
 		[['text' => 'Посмотреть черновик', 'url' => SITE_URL . "menu.php?draft={$menu['id']}"]],

@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500..800&family=Noto+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=20">
+<link rel="stylesheet" href="assets/css/style.css?v=21">
 <script>
 /* Экраны шире 1440 (до 1920): вся страница масштабируется пропорционально макету, без пустых полей по бокам. */
 (function () {
@@ -80,11 +80,12 @@
 
 <main id="main" tabindex="-1">
 <?php if (!empty($menu['draft'])): ?><p class="mn-draft">Черновик: посетители его не видят. Опубликовать можно кнопкой в Telegram.</p><?php endif ?><section class="hero hero-sm hero-mn">
-  <div class="hero-img"><img src="assets/img/pg-menu.webp" alt="" class="on" fetchpriority="high" style="object-position: 50% 50%"></div>
+  <div class="hero-img"><img src="assets/img/mn-hero.webp" alt="" class="on" fetchpriority="high" style="object-position: 50% 50%"></div>
   <svg class="hero-wave" aria-hidden="true" viewBox="0 0 1440 210" preserveAspectRatio="none"><defs><clipPath id="hw-clip"><rect width="1440" height="101"/></clipPath></defs><path class="hw-top" d="M0 98L0 196C120 120 250 82 420 80L420 98Z"/><path class="hw-fill" clip-path="url(#hw-clip)" d="M0 196C120 120 250 82 420 80C540 77 660 99 760 99C820 99 880 95.3 916 80A640 122 0 0 1 1440 8.5L1440 101L0 101Z"/><path d="M0 196C120 120 250 82 420 80C540 77 660 99 760 99C820 99 880 95.3 916 80A640 122 0 0 1 1440 8.5" fill="none" stroke="#be965b" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>
   <div class="hero-in">
     <nav class="crumbs" aria-label="Вы здесь"><ol><li><a href="index.html">Главная</a></li><li aria-current="page">Меню</li></ol></nav>
     <h1<?= mb_strlen($menu['title']) > 28 ? ' class="long"' : '' ?>><?= menu_e($menu['title']) ?></h1>
+    <?php $w = menu_when($menu); if ($w['date'] . $w['time'] !== ''): ?><p class="mn-when"><?php if ($w['date']): ?><span><svg aria-hidden="true" class="ic" data-icon="lucide:calendar-days" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M8 2v3m8-3v3"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></g></svg><?= menu_e($w['date']) ?></span><?php endif; if ($w['time']): ?><span><svg aria-hidden="true" class="ic" data-icon="lucide:clock" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></g></svg><?= menu_e($w['time']) ?></span><?php endif ?></p><?php endif ?>
   </div>
 </section><?= menu_html($menu) ?>
 
