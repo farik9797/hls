@@ -85,7 +85,6 @@
   <div class="hero-in">
     <nav class="crumbs" aria-label="Вы здесь"><ol><li><a href="index.html">Главная</a></li><li aria-current="page">Меню</li></ol></nav>
     <h1<?= mb_strlen($menu['title']) > 28 ? ' class="long"' : '' ?>><?= menu_e($menu['title']) ?></h1>
-    <?php if ($menu['info']): ?><ul class="mn-info"><li><?= implode('</li><li>', array_map('menu_e', $menu['info'])) ?></li></ul><?php endif ?>
   </div>
 </section><?= menu_html($menu) ?>
 

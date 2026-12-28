@@ -207,7 +207,7 @@ function menu_parse(string $file): array {
 
 	$title = ''; $info = []; $sections = []; $cur = null; $prevHead = false;
 	$new = fn(string $name = '', string $price = '') => ['name' => $name, 'price' => $price, 'notes' => [], 'items' => []];
-	// Строки до первого раздела — о самом приёме: название, число гостей, дата, начало.
+	// Строки до первого раздела — о самом приёме. На страницу идёт только название; гости, дата и начало остаются в сообщении бота.
 	$firstHead = array_search(true, $heads, true);
 	if ($firstHead && !array_filter(array_slice($lines, 0, $firstHead), fn($l) => isset($l['i']) || menu_item($l['t'])['price'] !== '')) {
 		foreach (array_splice($lines, 0, $firstHead) as $l) {

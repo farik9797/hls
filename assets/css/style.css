@@ -685,10 +685,9 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 767px) { .mn-nav div, .mn { padding-left: 20px; padding-right: 20px; } .mn-nav div { gap: 22px; } .mn-sec { grid-template-columns: minmax(0, 1fr); padding: 36px 0; } .mn-head h2 { font-size: 28px; } .mn-row h3, .mn-row b { font-size: 16px; } }
 /* Меню приёма: без цен, блюда в две колонки, внутри блюда — список позиций */
 .hero-mn h1.long { max-width: 560px; font-size: 40px; line-height: 1.14; text-wrap: balance; }
-.mn-info { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 20px 0 0; padding: 0; list-style: none; font-size: 18.5px; }
 .mn-sec li ul { gap: 5px; margin-top: 8px; padding-left: 16px; border-left: 1px solid var(--gold); color: var(--muted); font-size: 16px; }
 .mn-free .mn-sec > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 48px; }
 .mn-free .mn-row h3 { font-size: 18px; }
 @media (min-width: 1280px) { .hero-mn .hero-in { padding-top: 132px; } }
 @media (max-width: 1279px) { .hero-mn h1.long { max-width: none; } }
-@media (max-width: 767px) { .hero-mn h1.long { font-size: 30px; } .mn-info { margin-top: 14px; font-size: 16.5px; } .mn-free .mn-sec > ul { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
+@media (max-width: 767px) { .hero-mn h1.long { font-size: 30px; } .mn-free .mn-sec > ul { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
