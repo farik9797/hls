@@ -694,8 +694,10 @@ html:has(dialog[open]) { overflow: hidden; }
 .mn-free .mn-row h3 { font: 400 22px/1.3 var(--serif); }
 .mn-free .mn-extra h3 { color: var(--gold-text); font-size: 18px; }
 .mn-end { margin-top: 88px; padding: 72px 20px 80px; background: url(../img/cta-satin.webp) center / cover; text-align: center; }
-.mn-end p:first-child { font: 400 28px/1.2 var(--serif); letter-spacing: .04em; text-transform: uppercase; }
-.mn-end p + p { margin-top: 10px; color: var(--muted); font-size: 17px; }
+.mn-end p { color: var(--muted); font-size: 17px; }
+.mn-end a { display: inline-block; margin-top: 28px; color: var(--gold-text); font: 400 26px/1.2 var(--serif); letter-spacing: .04em; text-transform: uppercase; transition: color .2s; }
+.mn-end a:hover { color: var(--wine); }
+.mn-end img { margin: 0 auto 14px; }
 .hero-mn h1.long { max-width: 560px; font-size: 44px; line-height: 1.12; text-wrap: balance; }
 .hero-mn h1 { max-width: 560px; }
 .hero-mn .logo { margin-bottom: 24px; }
@@ -732,7 +734,7 @@ html:has(dialog[open]) { overflow: hidden; }
   .mn-free .mn-row h3, .mn-free .mn-sec > ul > li::before { font-size: 20px; }
   .mn-sec > ul { gap: 22px; }
   .mn-end { margin-top: 56px; padding: 52px 20px 56px; }
-  .mn-end p:first-child { font-size: 23px; }
+  .mn-end a { font-size: 22px; }
   .hero-mn h1.long { font-size: 31px; }
   .mn-when { gap: 10px 16px; margin-top: 18px; font-size: 18px; }
   .mn-when span + span { padding-left: 16px; }

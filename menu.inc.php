@@ -302,7 +302,7 @@ function menu_html(array $menu): string {
 			. ($ph ? "<img src=\"assets/img/mn-$ph.webp\" alt=\"\" loading=\"lazy\">" : '') . "<ul>$li</ul></section>";
 	}
 	return (substr_count($nav, '<a') > 1 ? "<nav class=\"mn-nav\" aria-label=\"Разделы меню\"><div>$nav</div></nav>" : '') . "<div class=\"mn" . (array_filter(array_merge(...array_column($sections, 'items')), fn($i) => $i['price'] !== '') ? '' : ' mn-free') . "\">$body</div>"
-		. '<div class="mn-end"><p>High Level Service</p><p>С уважением и наилучшими пожеланиями</p></div>';
+		. '<div class="mn-end"><p>С уважением и наилучшими пожеланиями</p><a href="index.html" aria-label="High Level Service — на главную"><img src="assets/img/logo.svg" alt="" width="76" height="92">High Level Service</a></div>';
 }
 
 /** Что показать на menu.php: черновик по секретной ссылке, опубликованное меню или заглушка, пока меню нет. */
