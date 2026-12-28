@@ -269,12 +269,6 @@ function menu_when(array $menu): array {
 	return $w;
 }
 
-/** Фото к разделу по его названию (кадры с приёмов, tools/make-covers.py); порядок важен: «горячие напитки» — это бар. */
-const MENU_PHOTOS = [
-	'bar' => '/\bбар\b|напит|кофе|вино|коктейл/iu', 'dessert' => '/десерт|сладк|торт|пирожн/iu', 'bake' => '/выпеч|пирож|слойк|хлеб/iu',
-	'hot' => '/горяч|мангал|шашл|гриль|основн/iu', 'cold' => '/закуск|канапе|салат|фуршет/iu',
-];
-
 /** Разделы без блюд, за которыми идёт следующий раздел, — общие заголовки («Банкетное меню» над «Салаты»). */
 function menu_html(array $menu): string {
 	$sections = [];
@@ -284,7 +278,7 @@ function menu_html(array $menu): string {
 			$sections[$last]['items'][] = ['name' => $s['name'], 'desc' => '', 'weight' => '', 'price' => '', 'subs' => array_column($s['items'], 'name'), 'extra' => true];
 		else $sections[] = $s;
 	}
-	$nav = $body = ''; $photos = MENU_PHOTOS;
+	$nav = $body = '';
 	foreach ($sections as $n => $s) {
 		$price = $s['price'] !== '' ? '<p class="mn-set">' . menu_e($s['price']) . '</p>' : '';
 		$notes = implode('', array_map(fn($t) => '<p>' . menu_e($t) . '</p>', $s['notes']));
@@ -296,10 +290,8 @@ function menu_html(array $menu): string {
 				. (!empty($i['subs']) ? '<ul><li>' . implode('</li><li>', array_map('menu_e', $i['subs'])) . '</li></ul>' : '')
 				. ($i['desc'] !== '' ? '<p>' . menu_e($i['desc']) . '</p>' : '') . ($i['weight'] !== '' ? '<small>' . menu_e($i['weight']) . '</small>' : '') . '</li>';
 		}
-		$ph = '';
-		foreach ($photos as $k => $re) if (preg_match($re, $s['name'])) { $ph = $k; unset($photos[$k]); break; } // одно фото — один раз на странице
-		$body .= "<section class=\"mn-sec\" id=\"m$n\"" . ($ph ? ' data-ph' : '') . (count($s['items']) > 4 ? ' data-long' : '') . '><div class="mn-head">' . ($s['name'] !== '' ? '<h2>' . menu_e($s['name']) . '</h2>' : '') . "$price$notes</div>"
-			. ($ph ? "<img src=\"assets/img/mn-$ph.webp\" alt=\"\" loading=\"lazy\">" : '') . "<ul>$li</ul></section>";
+		$body .= "<section class=\"mn-sec\" id=\"m$n\"" . (count($s['items']) > 4 ? ' data-long' : '') . '><div class="mn-head">' . ($s['name'] !== '' ? '<h2>' . menu_e($s['name']) . '</h2>' : '') . "$price$notes</div>"
+			. "<ul>$li</ul></section>";
 	}
 	return (substr_count($nav, '<a') > 1 ? "<nav class=\"mn-nav\" aria-label=\"Разделы меню\"><div>$nav</div></nav>" : '') . "<div class=\"mn" . (array_filter(array_merge(...array_column($sections, 'items')), fn($i) => $i['price'] !== '') ? '' : ' mn-free') . "\">$body</div>"
 		. '<div class="mn-end"><p>С уважением и наилучшими пожеланиями</p><a href="index.html" aria-label="High Level Service — на главную"><img src="assets/img/logo.svg" alt="" width="76" height="92">High Level Service</a></div>';
