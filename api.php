@@ -1,6 +1,7 @@
 <?php
 /**
  * Заявки с сайта → SQLite → группа менеджеров в Telegram (@hls_catering_bot).
+ * Меню на сайт: файл .docx в той же группе → черновик → «Опубликовать» (разбор в menu.inc.php, страница menu.php).
  * Сюда же Telegram шлёт обновления (вебхук, узнаём по секретному заголовку).
  *
  * Секреты и заявки лежат на уровень ВЫШЕ public_html и в git не попадают:
@@ -10,6 +11,7 @@
  */
 declare(strict_types=1);
 
+const SITE_URL = 'https://hl-service.tw1.ru/'; // при запуске hl-service.uz поменять
 const PHONE = '+998 93 392-33-31'; // номер в ответах бота клиентам
 
 /** Готовые ответы клиенту: кнопка в группе => текст. {name} и {id} подставятся. Менять можно свободно, ключи — латиницей. */
@@ -162,6 +164,7 @@ function who(array $from): string {
 function on_button(array $q): void {
 	$answer = fn(string $text) => tg('answerCallbackQuery', ['callback_query_id' => $q['id'], 'text' => $text]);
 	$msg = $q['message'] ?? [];
+	if ((string) ($msg['chat']['id'] ?? '') === kv('chat') && preg_match('/^site(pub|no):(\w+)$/', $q['data'] ?? '', $m)) { on_menu_button($m[1] === 'pub', $m[2], $msg['message_id'], $q['from'], $answer); return; }
 	if ((string) ($msg['chat']['id'] ?? '') !== kv('chat') || !preg_match('/^(ok|menu|show|send):(\d+)(?::(\w+))?$/', $q['data'] ?? '', $m)) { $answer(''); return; }
 	$id = (int) $m[2];
 	if ($m[1] !== 'ok') { on_reply_button($m[1], $id, $m[3] ?? '', $msg['message_id'], $q['from'], $answer); return; }
@@ -211,6 +214,56 @@ function send_offer(int $id): bool {
 	return true;
 }
 
+/* ---------- Меню на сайт из файла Word ---------- */
+
+const MENU_HELP = 'Пришлите меню файлом Word (.docx) <b>ответом на это сообщение</b>. Я соберу страницу и покажу черновик, на сайте он появится после кнопки «Опубликовать».'
+	. "\n\nОбразец файла: " . SITE_URL . 'assets/menu-obrazec.docx';
+
+/** Файл → черновик меню и сообщение со ссылкой на него. */
+function on_menu_file(array $m): void {
+	global $conf;
+	require_once __DIR__ . '/menu.inc.php';
+	$say = fn(string $t, array $more = []) => group($t, ['reply_to_message_id' => $m['message_id']] + $more);
+	$tmp = tempnam(sys_get_temp_dir(), 'hls');
+	try {
+		$d = $m['document'];
+		if (!preg_match('/\.docx$/i', $d['file_name'] ?? '')) throw new RuntimeException('Нужен файл .docx. Откройте меню в Word и сохраните как «Документ Word (.docx)».');
+		if (($d['file_size'] ?? 0) > 20_000_000) throw new RuntimeException('Файл больше 20 МБ, Telegram не отдает такие боту. Уберите из него картинки.');
+		$f = tg('getFile', ['file_id' => $d['file_id']]);
+		if (empty($f['file_path'])) throw new RuntimeException('Не удалось скачать файл из Telegram. Пришлите его еще раз.');
+		$c = curl_init(($conf['api'] ?? 'https://api.telegram.org') . "/file/bot{$conf['token']}/{$f['file_path']}");
+		curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25]);
+		$body = curl_exec($c);
+		if (!is_string($body) || curl_getinfo($c, CURLINFO_RESPONSE_CODE) !== 200) throw new RuntimeException('Не удалось скачать файл из Telegram. Пришлите его еще раз.');
+		file_put_contents($tmp, $body);
+		$menu = menu_parse($tmp) + ['id' => bin2hex(random_bytes(8))];
+		menu_save($menu);
+	} catch (Throwable $x) {
+		if (!$x instanceof RuntimeException) error_log('HLS menu: ' . $x->getMessage());
+		$say($x instanceof RuntimeException ? e($x->getMessage()) : 'Не удалось разобрать файл. Проверьте его в Word и пришлите еще раз.');
+		return;
+	}
+	finally { @unlink($tmp); }
+
+	$items = array_merge(...array_column($menu['sections'], 'items'));
+	$noPrice = count(array_filter($items, fn($i) => $i['price'] === ''));
+	$t = '<b>Черновик: ' . e($menu['title']) . "</b>\nБлюд: " . count($items) . ($noPrice ? ", без цены: $noPrice" : '') . "\n";
+	foreach ($menu['sections'] as $s) $t .= "\n" . e($s['name'] ?: 'Без раздела') . ($s['items'] ? ': ' . count($s['items']) : '');
+	$say(mb_strimwidth($t, 0, 3500, '…') . "\n\nОткройте черновик и сверьте с файлом. Если все верно, опубликуйте.", ['reply_markup' => ['inline_keyboard' => [
+		[['text' => 'Посмотреть черновик', 'url' => SITE_URL . "menu.php?draft={$menu['id']}"]],
+		[['text' => 'Опубликовать', 'callback_data' => "sitepub:{$menu['id']}"], ['text' => 'Отменить', 'callback_data' => "siteno:{$menu['id']}"]]]]]);
+}
+
+function on_menu_button(bool $publish, string $id, int $msg, array $from, callable $answer): void {
+	require_once __DIR__ . '/menu.inc.php';
+	$d = menu_load(true);
+	if (!$d || $d['id'] !== $id) { $answer('Этот черновик уже не действует. Пришлите файл еще раз.'); return; }
+	if (!($publish ? rename(menu_file(true), menu_file()) : unlink(menu_file(true)))) { $answer('Не получилось, попробуйте еще раз.'); return; }
+	$answer($publish ? 'Меню на сайте' : 'Черновик удален');
+	tg('editMessageText', ['chat_id' => kv('chat'), 'message_id' => $msg, 'parse_mode' => 'HTML', 'text' => $publish
+		? 'Меню «' . e($d['title']) . '» опубликовано: ' . SITE_URL . "menu.php\nОпубликовал(а): " . e(who($from)) : 'Черновик меню удален. На сайте ничего не изменилось.']);
+}
+
 function on_group(array $m, string $chat): void {
 	global $conf;
 	if (isset($m['migrate_to_chat_id'])) { if ($chat === kv('chat')) set_chat((string) $m['migrate_to_chat_id']); return; }
@@ -223,8 +276,16 @@ function on_group(array $m, string $chat): void {
 		group('Группа подключена. Сюда будут приходить заявки с сайта: нажмите «Подтвердить», чтобы взять заявку, и ответьте на сообщение бота предложением.');
 		return;
 	}
+	if ($chat !== kv('chat')) return;
 	$to = $m['reply_to_message']['message_id'] ?? 0;
-	if ($chat !== kv('chat') || !$to) return;
+	if (preg_match('/^\/menu(@\w+)?$/', trim($m['text'] ?? ''))) {
+		if ($p = group(MENU_HELP)) kv('menu_prompt', (string) $p['message_id']);
+		return;
+	}
+	// Меню: файл ответом на подсказку бота или файл без ответа, где в имени или подписи есть «меню». Файл ответом на заявку уходит клиенту.
+	if (isset($m['document']) && ($to ? (string) $to === kv('menu_prompt')
+		: preg_match('/меню|menu/iu', ($m['document']['file_name'] ?? '') . ' ' . ($m['caption'] ?? '')))) { on_menu_file($m); return; }
+	if (!$to) return;
 
 	$reply = ['reply_to_message_id' => $m['message_id']];
 	if ($l = lead('prompt', $to) ?? lead('msg', $to)) {
