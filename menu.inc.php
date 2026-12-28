@@ -305,7 +305,7 @@ function menu_html(array $menu): string {
 		. '<div class="mn-end"><p>High Level Service</p><p>С уважением и наилучшими пожеланиями</p></div>';
 }
 
-/** Что показать на menu.php: черновик по секретной ссылке, опубликованное меню или переход к услугам, пока меню нет. */
+/** Что показать на menu.php: черновик по секретной ссылке, опубликованное меню или заглушка, пока меню нет. */
 function menu_page(): array {
 	header('Cache-Control: no-cache');
 	$key = $_GET['draft'] ?? null;
@@ -313,7 +313,5 @@ function menu_page(): array {
 		$d = menu_load(true);
 		if ($d && hash_equals($d['id'], $key)) { header('X-Robots-Tag: noindex'); return $d + ['draft' => true]; }
 	}
-	if ($m = menu_load()) return $m;
-	header('Location: services.html', true, 302);
-	exit;
+	return menu_load() ?? ['title' => 'Меню скоро появится', 'info' => [], 'sections' => []]; // гость уже отсканировал QR: на сайт его не уводим
 }
