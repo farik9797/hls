@@ -533,6 +533,14 @@ ol, ul { list-style: none; }
 .others a { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; font-size: 18px; font-weight: 600; transition: color .2s; }
 .others a:hover { color: var(--wine); } .others .ic { color: var(--wine); }
 
+.guests { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 40px 60px; align-items: start; }
+.guests iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.rates { margin: 28px 0 0; padding: 0; list-style: none; }
+.rates li { border-top: 1px solid var(--line); } .rates li:last-child { border-bottom: 1px solid var(--line); }
+.rates a { display: flex; align-items: center; gap: 24px; padding: 18px 0; } .rates a:hover span { text-decoration: underline; }
+.rates b { flex: 0 0 104px; font: 400 40px/1 var(--serif); color: var(--wine); }
+.rates small { display: block; margin-top: 3px; color: var(--muted); font-size: 14px; }
+@media (max-width: 900px) { .guests { grid-template-columns: minmax(0, 1fr); } }
 .quote figure { display: grid; justify-items: start; gap: 24px; max-width: 980px; }
 .quote-ava { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(60, 35, 15, .18); }
 .quote blockquote { font: 400 36px/1.35 var(--serif); }
