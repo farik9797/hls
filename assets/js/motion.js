@@ -39,7 +39,6 @@
   reveal('.cards .card', { y: 80, stagger: 0.12 }, '.cards');
   reveal('.about-txt > *', { stagger: 0.1 }, '.about-txt');
   reveal('.stat', { x: 40, y: 0, stagger: 0.12 }, '.stats');
-  reveal('.dishes .track img', { y: 60, stagger: 0.1 }, '.dishes');
   reveal('.adv-row > div', { y: 40, stagger: 0.1 }, '.adv-row');
   reveal('.projects .track img', { y: 60, stagger: 0.08 }, '.projects .track');
   reveal('.rv', { x: -50, y: 0 });
