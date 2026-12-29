@@ -92,13 +92,12 @@ h1 em { color: var(--gold-d); font-style: italic; }
 .services { position: relative; padding: 20px 48px 49px 49px; }
 .services .ttl { position: relative; font-size: 35px; }
 .cards { display: grid; grid-template-columns: 324fr 318fr 319fr 324fr; gap: 19px; margin-top: 23px; }
-.card { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-content: flex-end; align-items: flex-end; height: 292px; padding: 0 23px 19px 29px; overflow: hidden; border-radius: 14px; color: #fff; box-shadow: 0 10px 24px -14px rgba(40, 22, 8, .55); }
-.card img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
-.card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(38, 24, 12, .92) 0%, rgba(38, 24, 12, .8) 40%, rgba(38, 24, 12, .35) 52%, rgba(38, 24, 12, 0) 68%); }
+.card { --ph: 296px; position: relative; display: flex; flex-direction: column; align-items: center; min-height: 432px; padding: calc(var(--ph) - 44px) 20px 26px; overflow: hidden; border: 1px solid #eadbc9; border-radius: 22px; background: var(--paper); text-align: center; box-shadow: 0 14px 28px -18px rgba(90, 58, 24, .4); }
+.card img { position: absolute; top: 0; left: 0; width: 100%; height: var(--ph); object-fit: cover; -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); transition: transform .5s; }
+.card::after { content: ""; position: absolute; top: var(--ph); left: 10%; right: 10%; height: 1px; background: linear-gradient(90deg, var(--gold) calc(50% - 60px), transparent 0 calc(50% + 60px), var(--gold) 0); }
 .card:hover img { transform: scale(1.05); }
-.card > .ic { margin: 0 calc(100% - 54px) 13px 0; color: #e5b468; }
-.card-t { flex: 1; font-size: 21px; line-height: 26px; font-weight: 600; }
-.card-a { display: grid; place-items: center; width: 37px; height: 37px; margin-bottom: -5px; border-radius: 50%; border: 1px solid #d7ad6b; margin-bottom: 2px; }
+.card > .ic { position: relative; z-index: 1; width: 88px; height: 88px; padding: 17px; border: 1px solid var(--gold); border-radius: 50%; color: var(--gold-d); background: var(--paper); box-shadow: 0 0 0 6px var(--paper); }
+.card-t { margin-top: 16px; font: 600 23px/1.25 var(--serif); }
 
 /* О компании */
 .about { position: relative; display: grid; grid-template-columns: 585fr 543fr 312fr; align-items: center; height: 348px; background: linear-gradient(90deg, #f4ebe3, var(--ivory) 60%); }
@@ -320,7 +319,7 @@ h1 em { color: var(--gold-d); font-style: italic; }
   .ttl-lines { gap: 14px; } .ttl-lines::before, .ttl-lines::after { width: 36px; }
   .services { padding: 20px 20px 40px; }
   .cards { grid-template-columns: 1fr; gap: 12px; }
-  .card { height: 220px; }
+  .card { --ph: 210px; min-height: 0; }
 
   .about { grid-template-columns: 1fr; }
   .about-img { height: 240px; margin-right: 20px; }
@@ -478,11 +477,10 @@ ol, ul { list-style: none; }
 .hero-sm + .sec { padding-top: 88px; }
 
 /* Обзор услуг: крупная и узкая карточка по очереди */
-.svc-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; margin-top: 30px; }
-.svc-grid .card { grid-column: span 7; height: 360px; }
-.svc-grid .card:nth-child(4n+2), .svc-grid .card:nth-child(4n+3) { grid-column: span 5; }
-.svc-grid .card-t { font-size: 24px; line-height: 30px; }
-.svc-grid small { display: block; max-width: 400px; margin-top: 6px; font-size: 15px; line-height: 22px; font-weight: 500; color: #f3e6d5; }
+.svc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px; }
+.svc-grid .card { --ph: 290px; }
+.svc-grid .card-t { font-size: 26px; }
+.svc-grid small { display: block; max-width: 400px; margin: 8px auto 0; font: 500 15px/22px var(--sans); color: var(--muted); text-wrap: balance; }
 
 /* Форматы строками */
 .fmt-list { margin-top: 26px; border-top: 1px solid var(--line); }
@@ -608,8 +606,7 @@ main > .cta:last-child { margin-top: 88px; }
   .sec.sec-wide { padding-left: 0; padding-right: 0; }
   .sec-wide > .ttl, .sec-wide > .sec-sub { margin-left: 20px; margin-right: 20px; }
   .svc-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  .svc-grid .card, .svc-grid .card:nth-child(n) { grid-column: auto; height: 300px; }
-  .svc-grid .card::after { background: linear-gradient(0deg, rgba(38, 24, 12, .92) 0%, rgba(38, 24, 12, .8) 58%, rgba(38, 24, 12, .35) 72%, rgba(38, 24, 12, 0) 86%); } /* с описанием текст выше, иконка должна лежать на тёмном */
+  .svc-grid .card { --ph: 210px; }
   .fmt-list a { grid-template-columns: 1fr auto; gap: 6px 16px; padding: 18px 0; }
   .fmt-list span { grid-column: 1; } .fmt-list .ic { grid-row: 1 / 3; grid-column: 2; }
   .steps ol, .asks dl, .split, .split-flip, .mosaic, .tables { grid-template-columns: 1fr; }
