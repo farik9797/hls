@@ -19,7 +19,7 @@
 
   // Первый экран: стартует вместе с растворением заставки.
   const intro = gsap.timeline({ paused: true, defaults: { ease, duration: 1.3 } })
-    .from('.hero-img img', { scale: 1.12, duration: 2.4 }, 0)
+    .from('.hero-img img, .hero-img video', { scale: 1.12, duration: 2.4 }, 0)
     .from('.hdr', { y: -24, autoAlpha: 0, duration: 1 }, 0.15)
     .from(['.eyebrow', '.hero h1', '.lead', '.hero-act'], { y: 40, autoAlpha: 0, stagger: 0.12 }, 0.25);
   const start = () => { lenis?.start(); intro.play(); };
@@ -70,7 +70,7 @@
   // в нём запечены карточки и стрелки из макета, при сдвиге они вылезут из-под настоящих.
   const drift = (target, trigger, from, to, start = 'top bottom') => document.querySelector(trigger) && gsap.fromTo(target, from, { ...to, ease: 'none',
     scrollTrigger: { trigger, start, end: 'bottom top', scrub: true } });
-  drift('.hero-img img', '.hero', { yPercent: 0 }, { yPercent: 12 }, 'top top'); // уходит вниз медленнее страницы; зазор сверху всегда за экраном
+  drift('.hero-img img, .hero-img video', '.hero', { yPercent: 0 }, { yPercent: 12 }, 'top top'); // уходит вниз медленнее страницы; зазор сверху всегда за экраном
   drift('.about-img img', '.about', { yPercent: -4.5 }, { yPercent: 4.5 }); // в пределах запаса scale 1.12
   if (innerWidth >= 1280) drift('.reviews-flowers', '.reviews', { y: -24 }, { y: 24 }); // ниже 1280 букет скрыт
   addEventListener('load', () => ScrollTrigger.refresh());

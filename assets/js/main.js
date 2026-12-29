@@ -202,18 +202,14 @@ async function postLead(data) {
 // Заявка сохранена на сервере, но в Telegram менеджеров пока не ушла.
 function queuedText(id) { return `Заявку №${id} сохранили, но менеджер увидит ее не сразу. Если срочно, позвоните: ${PHONE}`; }
 
-// Слайды первого экрана: растворение раз в 6 с, без кнопок. При «уменьшить движение» остаётся первое фото.
+// Видео первого экрана: появляется поверх фото, когда готово играть. При «уменьшить движение» и экономии трафика остаётся фото.
 (() => {
-  const slides = [...document.querySelectorAll('.hero-img img')];
-  if (slides.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let i = 0;
-  const run = () => setInterval(() => {
-    const next = slides[(i + 1) % slides.length];
-    if (document.hidden || !next.complete) return; // не показываем недогруженное фото
-    slides[i].classList.remove('on'); next.classList.add('on');
-    i = slides.indexOf(next);
-  }, 6000);
-  // отсчёт — после заставки, иначе первое фото сменится, пока его не видно
+  const v = document.querySelector('.hero-img video');
+  if (!v || matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return;
+  v.muted = true; // без этого iOS не даёт автозапуск
+  v.addEventListener('playing', () => v.classList.add('on'), { once: true });
+  const run = () => new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }).observe(v);
+  // после заставки, чтобы видео не мешало ей загрузиться и не шло, пока его не видно
   if (document.documentElement.classList.contains('is-loading')) document.addEventListener('hls:ready', run, { once: true });
   else run();
 })();
