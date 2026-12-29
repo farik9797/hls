@@ -208,7 +208,8 @@ h1 em { color: var(--gold-d); font-style: italic; }
 .ftr-top { display: flex; align-items: center; height: 144px; padding-top: 45px; border-bottom: 1px solid var(--line); }
 .ftr .logo { gap: 19px; }
 .ftr .nav { display: flex; gap: 22px; margin-left: 127px; }
-.ftr .phone { font-size: 17px; }
+.ftr-tel { display: grid; margin-left: auto; }
+.ftr .phone { margin-left: 0; font-size: 17px; }
 .soc { display: flex; gap: 14px; margin-left: 63px; }
 .soc a { display: grid; place-items: center; width: 37px; height: 44px; transition: color .2s; }
 .soc a:hover { color: var(--wine); }
@@ -294,7 +295,6 @@ h1 em { color: var(--gold-d); font-style: italic; }
   .ftr { padding: 0 32px; }
   .ftr-top { flex-wrap: wrap; gap: 16px 32px; height: auto; padding: 48px 0 24px; }
   .ftr .nav { display: none; }
-  .ftr .phone { margin-left: auto; }
   .soc { margin-left: 0; }
   .ftr-bot { height: auto; flex-wrap: wrap; gap: 8px 24px; padding: 18px 0 30px; }
 }
@@ -368,7 +368,7 @@ h1 em { color: var(--gold-d); font-style: italic; }
   .fields { padding: 12px; }
 
   .ftr { padding: 0 20px; }
-  .ftr .phone { margin-left: 0; }
+  .ftr-tel { margin-left: 0; }
   .ftr-top { padding-top: 40px; }
   .ftr-bot { font-size: 12px; }
   .ftr-bot p:last-child { display: flex; flex-wrap: wrap; column-gap: 20px; }
