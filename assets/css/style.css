@@ -146,6 +146,10 @@ h1 em { color: var(--gold-d); font-style: italic; }
 .q2 { left: 0; top: -26px; }
 .rv-ava { display: grid; place-items: center; flex: 0 0 73px; height: 73px; margin: 41px 0 0 34px; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(60, 35, 15, .18); }
 .rv-body { position: relative; margin: 34px 0 0 38px; }
+.rv-rates { align-items: center; padding: 0 34px; }
+.rv-rates span { flex: 1; font-size: 14px; line-height: 20px; }
+.rv-rates b { display: block; margin-bottom: 10px; font: 400 40px/1 var(--serif); color: var(--wine); }
+.rv-rates:hover { box-shadow: 0 10px 28px -14px rgba(80, 50, 20, .5); }
 .rv blockquote { font-size: 15px; line-height: 22.5px; font-weight: 500; }
 .rv figcaption { margin-top: 13px; color: var(--muted); font-size: 13px; }
 .rv-row .arr { position: relative; margin-left: 74px; }
@@ -332,6 +336,7 @@ h1 em { color: var(--gold-d); font-style: italic; }
   .reviews .ttl { font-size: 28px; }
   .rv-row { flex-direction: column; align-items: stretch; gap: 14px; }
   .rv { flex-direction: column; padding: 24px 20px 24px; }
+  .rv-rates { flex-direction: row; align-items: flex-start; gap: 14px; min-height: 0; } .rv-rates b { font-size: 32px; } .rv-rates span { font-size: 13px; }
   .rv-ava { margin: 0; flex: 0 0 auto; width: 60px; height: 60px; } .rv-ava .ic { width: 40px; height: 40px; }
   .rv-body { margin: 28px 0 0; }
   .rv-row .arr { margin: 0 0 0 auto; }
@@ -541,10 +546,6 @@ ol, ul { list-style: none; }
 .rates b { flex: 0 0 104px; font: 400 40px/1 var(--serif); color: var(--wine); }
 .rates small { display: block; margin-top: 3px; color: var(--muted); font-size: 14px; }
 @media (max-width: 900px) { .guests { grid-template-columns: minmax(0, 1fr); } }
-.quote figure { display: grid; justify-items: start; gap: 24px; max-width: 980px; }
-.quote-ava { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(60, 35, 15, .18); }
-.quote blockquote { font: 400 36px/1.35 var(--serif); }
-.quote figcaption { color: var(--muted); font-size: 16px; font-weight: 600; }
 .say p { max-width: 560px; margin-top: 12px; font-size: 17px; }
 .say .say-act { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; }
 .say .insta-btn { font-size: 15px; }
@@ -608,7 +609,6 @@ main > .cta:last-child { margin-top: 88px; }
   .mosaic-txt { padding-right: 0; } .mosaic .ev { grid-row: auto; grid-column: auto; } .mosaic-wide img { height: 240px; }
   .stats-row .stats { grid-template-columns: 1fr; }
   .more { flex-wrap: wrap; gap: 16px; }
-  .quote blockquote { font-size: 25px; }
   .contacts .tel { font-size: 27px; }
   .contacts { gap: 32px 20px; }
   .legal { padding: 28px 20px 0; }
